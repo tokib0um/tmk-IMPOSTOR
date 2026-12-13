@@ -2106,7 +2106,6 @@
     </div>
   </div>
 
-  <!-- GAME -->
   <!-- GAME — TOUR DE PAROLE avec chrono -->
   <div class="screen" id="screen-game">
     <div class="game-topbar">
@@ -2259,12 +2258,8 @@
   <script>
     'use strict';
 
-    // ══════════════════════════════════════════
-    // BASE DE DONNÉES
-    // ══════════════════════════════════════════
-
     // ══════════════════════════════════════════════════════════════════════
-    // SFX — Web Audio API (pas besoin de fichiers externes)
+    // SFX — Web Audio API
     // ══════════════════════════════════════════════════════════════════════
     let _sfxCtx = null;
 
@@ -2310,241 +2305,268 @@
       } catch (e) { }
     }
 
-    // Sons du jeu
     const SFX = {
-      // Clic bouton générique
       click() { sfxTone(600, 'sine', 0.12, 0.06); },
-
-      // Révéler sa carte
       reveal() {
         sfxTone(400, 'sine', 0.15, 0.12, 0);
         sfxTone(600, 'sine', 0.15, 0.12, 0.08);
         sfxTone(900, 'sine', 0.2, 0.2, 0.16);
       },
-
-      // START chrono
       start() {
         sfxTone(500, 'square', 0.08, 0.06, 0);
         sfxTone(800, 'square', 0.12, 0.1, 0.07);
       },
-
-      // PASS — tour suivant
       pass() {
         sfxTone(700, 'sine', 0.15, 0.08, 0);
         sfxTone(1000, 'sine', 0.1, 0.1, 0.09);
       },
-
-      // Chrono — chaque seconde (discret)
       tick() { sfxTone(880, 'sine', 0.04, 0.04); },
-
-      // Alerte 10 dernières secondes
       tickWarn() { sfxTone(660, 'square', 0.07, 0.05); },
-
-      // Temps écoulé !
       timesUp() {
         sfxTone(300, 'sawtooth', 0.2, 0.1, 0);
         sfxTone(200, 'sawtooth', 0.2, 0.15, 0.1);
         sfxNoise(0.3, 0.15, 0.08);
       },
-
-      // Vote sélectionné
       vote() { sfxTone(440, 'sine', 0.1, 0.08); },
-
-      // Vote confirmé
       voteConfirm() {
         sfxTone(500, 'sine', 0.12, 0.06, 0);
         sfxTone(750, 'sine', 0.15, 0.1, 0.07);
       },
-
-      // Élimination
       elim() {
         sfxNoise(0.25, 0.1, 0);
         sfxTone(200, 'sawtooth', 0.2, 0.3, 0.05);
         sfxTone(100, 'sawtooth', 0.15, 0.4, 0.2);
       },
-
-      // Civil éliminé (bad)
       elimCivil() {
         sfxTone(400, 'sine', 0.15, 0.1, 0);
         sfxTone(300, 'sine', 0.15, 0.15, 0.1);
         sfxTone(200, 'sine', 0.12, 0.25, 0.2);
       },
-
-      // Undercover éliminé (good)
       elimUnder() {
         sfxTone(500, 'sine', 0.12, 0.08, 0);
         sfxTone(700, 'sine', 0.15, 0.08, 0.09);
         sfxTone(1000, 'sine', 0.18, 0.15, 0.18);
       },
-
-      // Victoire
       victory() {
         [0, 0.12, 0.24, 0.36, 0.48].forEach((d, i) => {
           sfxTone([500, 600, 700, 900, 1200][i], 'sine', 0.18, 0.2, d);
         });
       },
-
-      // Défaite
       defeat() {
         sfxTone(400, 'sawtooth', 0.15, 0.2, 0);
         sfxTone(300, 'sawtooth', 0.15, 0.25, 0.2);
         sfxTone(200, 'sawtooth', 0.12, 0.3, 0.4);
       },
-
-      // Connexion / room créée
       connect() {
         sfxTone(600, 'sine', 0.1, 0.08, 0);
         sfxTone(900, 'sine', 0.12, 0.12, 0.09);
       },
-
-      // Erreur
       error() { sfxTone(200, 'square', 0.12, 0.15); },
-
-      // Fin de tour
       roundEnd() {
         sfxTone(600, 'sine', 0.1, 0.08, 0);
         sfxTone(700, 'sine', 0.12, 0.1, 0.09);
         sfxTone(800, 'sine', 0.1, 0.08, 0.19);
       },
-
-      // Nouvelle partie lancée
       gameStart() {
         sfxTone(300, 'sine', 0.1, 0.08, 0);
         sfxTone(500, 'sine', 0.15, 0.1, 0.1);
         sfxTone(700, 'sine', 0.2, 0.15, 0.2);
         sfxTone(1000, 'sine', 0.18, 0.2, 0.35);
       },
-
-      // Joueur connecté à la room
       playerJoin() {
         sfxTone(800, 'sine', 0.12, 0.06, 0);
         sfxTone(1100, 'sine', 0.1, 0.08, 0.07);
       },
-
-      // Compte à rebours final (3,2,1)
       countdown() {
         sfxTone(880, 'square', 0.15, 0.1);
       },
     };
 
+    // ══════════════════════════════════════════════════════════════════════
+    // BASE DE DONNÉES — DUOS ULTRA-PROCHES & VASTES (Archétypes, Pouvoirs, Rôles)
+    // ══════════════════════════════════════════════════════════════════════
     const DB = {
       "Manga 🗾": {
         "One Piece": [
-          ["Luffy (One Piece)", "Naruto (Naruto)"],
-          ["Zoro (One Piece)", "Levi (Attaque des Titans)"],
-          ["Sanji (One Piece)", "Rock Lee (Naruto)"],
-          ["Ace (One Piece)", "Rengoku (Demon Slayer)"],
-          ["Whitebeard (One Piece)", "Netero (Hunter x Hunter)"]
+          ["Luffy (One Piece)", "Goku (Dragon Ball)"], // Héros naïfs, gourmands, se transforment
+          ["Luffy (One Piece)", "Natsu (Fairy Tail)"], // Héros fonceurs, protègent leurs amis, pouvoir du feu/caoutchouc
+          ["Zoro (One Piece)", "Kenpachi Zaraki (Bleach)"], // Sabreurs bourrins, aucun sens de l'orientation, soif de combat
+          ["Zoro (One Piece)", "Mihawk (One Piece)"], // Meilleurs sabreurs, cicatrices, sérieux
+          ["Sanji (One Piece)", "Brock (Pokémon)"], // Dragueurs invétérés, cuisiniers de l'équipe
+          ["Sanji (One Piece)", "Ban (Seven Deadly Sins)"], // Cuisiniers hors pair, grands séducteurs, bagarreurs
+          ["Ace (One Piece)", "Rengoku (Demon Slayer)"], // Grands frères au pouvoir du feu, souriants, destin tragique
+          ["Shanks (One Piece)", "Gildarts (Fairy Tail)"], // Mentors roux ultra puissants, manchots, fêtards
+          ["Trafalgar Law (One Piece)", "Megumi Fushiguro (Jujutsu Kaisen)"], // Ténébreux, tacticiens, pouvoirs spatiaux/ombres
+          ["Chopper (One Piece)", "Happy (Fairy Tail)"], // Mascottes mignonnes qui parlent et accompagnent l'équipage
+          ["Nami (One Piece)", "Lucy Heartfilia (Fairy Tail)"], // Navigatrices/Mages blondes/rousses vénales qui recadrent l'équipe
+          ["Doflamingo (One Piece)", "Hisoka (Hunter x Hunter)"], // Antagonistes flamboyants, sadiques, utilisent des fils/gomme
+          ["Barbe Blanche (One Piece)", "Netero (Hunter x Hunter)"], // Légendes âgées ultra musclées au sommet de leur monde
+          ["Usopp (One Piece)", "King (One Punch Man)"] // Menteurs/peureux pris pour des dieux vivants
         ],
         "Naruto": [
-          ["Naruto (Naruto)", "Deku (My Hero Academia)"],
-          ["Sasuke (Naruto)", "Zuko (Avatar)"],
-          ["Itachi (Naruto)", "Aizen (Bleach)"],
-          ["Kakashi (Naruto)", "Gojo (Jujutsu Kaisen)"],
-          ["Madara (Naruto)", "Sukuna (Jujutsu Kaisen)"],
-          ["Shikamaru (Naruto)", "L (Death Note)"]
+          ["Naruto (Naruto)", "Yuji Itadori (Jujutsu Kaisen)"], // Héros avec un démon scellé en eux, énergie solaire
+          ["Naruto (Naruto)", "Asta (Black Clover)"], // Orphelins sans talent au départ, crient leur rêve de devenir chef
+          ["Sasuke (Naruto)", "Kurapika (Hunter x Hunter)"], // Survivants d'un clan massacré aux yeux rouges, quête de vengeance
+          ["Sasuke (Naruto)", "Hiei (Yu Yu Hakusho)"], // Rivaux ténébreux, maîtrisent l'épée et les flammes noires
+          ["Itachi (Naruto)", "Gin Ichimaru (Bleach)"], // Génies mystérieux qui jouent les traîtres pour protéger quelqu'un
+          ["Itachi (Naruto)", "Severus Rogue (Harry Potter)"], // Espions doubles incompris prêts à tout sacrifier
+          ["Kakashi (Naruto)", "Gojo (Jujutsu Kaisen)"], // Senseis aux cheveux blancs, visage caché, génies nonchalants
+          ["Kakashi (Naruto)", "Aizawa (My Hero Academia)"], // Professeurs fatigués qui testent sévèrement leurs élèves
+          ["Madara (Naruto)", "Aizen (Bleach)"], // Manipulateurs ultimes au charisme écrasant et aux plans millénaires
+          ["Shikamaru (Naruto)", "L (Death Note)"], // Génies stratèges paresseux aux postures avachies
+          ["Rock Lee (Naruto)", "Might Guy (Naruto)"], // Maîtres du taijutsu pur, combinaisons vertes, sourcils épais
+          ["Rock Lee (Naruto)", "Mash Burnedead (Mashle)"], // Zéro magie/chakra, compense uniquement par une force physique absurde
+          ["Jiraya (Naruto)", "Tortue Géniale (Dragon Ball)"], // Vieux maîtres pervers qui enseignent la technique signature du héros
+          ["Gaara (Naruto)", "Crocodile (One Piece)"] // Manipulateurs du sable, anciens antagonistes redoutables
         ],
         "Dragon Ball": [
-          ["Goku (Dragon Ball)", "Superman (DC)"],
-          ["Vegeta (Dragon Ball)", "Bakugo (My Hero Academia)"],
-          ["Broly (Dragon Ball)", "Hulk (Marvel)"],
-          ["Frieza (Dragon Ball)", "Mewtwo (Pokémon)"],
-          ["Cell (Dragon Ball)", "Meruem (Hunter x Hunter)"]
+          ["Goku (Dragon Ball)", "Superman (DC)"], // Extraterrestres envoyés sur Terre, sauveurs ultimes
+          ["Goku (Dragon Ball)", "Saitama (One Punch Man)"], // Combattants invincibles qui cherchent juste un adversaire à leur taille
+          ["Vegeta (Dragon Ball)", "Bakugo (My Hero Academia)"], // Rivaux orgueilleux, colériques, obsession de dépasser le héros
+          ["Vegeta (Dragon Ball)", "Sasuke (Naruto)"], // Princes/génies fiers qui rejoignent le camp du héros par rivalité
+          ["Broly (Dragon Ball)", "Hulk (Marvel)"], // Collosses verts incontrôlables dont la puissance grandit avec la rage
+          ["Freezer (Dragon Ball)", "Mewtwo (Pokémon)"], // Tyrans violet/blanc, télékinésie, aura glaciale et mépris des faibles
+          ["Cell (Dragon Ball)", "Meruem (Hunter x Hunter)"], // Créatures bio-insectoïdes parfaites qui absorbent les autres
+          ["Gohan (Dragon Ball)", "Invincible (Invincible)"], // Fils du plus grand héros de la Terre, potentiel caché immense
+          ["Trunks du Futur (Dragon Ball)", "Silver (Sonic)"], // Voyageurs venus d'un futur apocalyptique pour sauver le passé
+          ["Piccolo (Dragon Ball)", "Zoro (One Piece)"] // Bras droits sérieux, méditatifs, toujours à l'entraînement
         ],
         "Jujutsu Kaisen": [
-          ["Yuji Itadori (Jujutsu Kaisen)", "Tanjiro (Demon Slayer)"],
-          ["Gojo (Jujutsu Kaisen)", "Kakashi (Naruto)"],
-          ["Sukuna (Jujutsu Kaisen)", "Kurama (Naruto)"],
-          ["Mahito (Jujutsu Kaisen)", "Shigaraki (My Hero Academia)"]
+          ["Yuji Itadori (Jujutsu Kaisen)", "Denji (Chainsaw Man)"], // Héros fauchés qui fusionnent avec un démon et rejoignent une brigade
+          ["Gojo (Jujutsu Kaisen)", "Kakashi (Naruto)"], // Mentors aux cheveux blancs et yeux cachés, les plus forts de leur camp
+          ["Gojo (Jujutsu Kaisen)", "Kisuke Urahara (Bleach)"], // Mentors excentriques et farceurs au pouvoir immense
+          ["Sukuna (Jujutsu Kaisen)", "Kurama (Naruto)"], // Démons millénaires enfermés dans le corps du protagoniste
+          ["Megumi Fushiguro (Jujutsu Kaisen)", "Aki Hayakawa (Chainsaw Man)"], // Coéquipiers sombres, sérieux, invoquent des créatures
+          ["Nobara Kugisaki (Jujutsu Kaisen)", "Power (Chainsaw Man)"], // Coéquipières au caractère explosif dans un trio déjanté
+          ["Toji Fushiguro (Jujutsu Kaisen)", "Maki Zenin (Jujutsu Kaisen)"], // Zéro énergie occulte, force surhumaine et armes maudites
+          ["Nanami (Jujutsu Kaisen)", "Leorio (Hunter x Hunter)"] // Adultes pragmatiques en costume au milieu d'ados qui se battent
         ],
         "My Hero Academia": [
-          ["Deku (My Hero Academia)", "Naruto (Naruto)"],
-          ["All Might (My Hero Academia)", "Superman (DC)"],
-          ["Bakugo (My Hero Academia)", "Vegeta (Dragon Ball)"],
-          ["Todoroki (My Hero Academia)", "Zuko (Avatar)"]
+          ["Deku (My Hero Academia)", "Asta (Black Clover)"], // Nés sans pouvoir dans un monde où tout le monde en a, acharnés
+          ["Deku (My Hero Academia)", "Spider-Man (Marvel)"], // Jeunes héros nerveux, responsables, pouvoirs reçus par accident/héritage
+          ["All Might (My Hero Academia)", "Superman (DC)"], // Symboles de paix souriants en rouge/bleu/jaune
+          ["Bakugo (My Hero Academia)", "Vegeta (Dragon Ball)"], // Rivaux explosifs qui refusent d'être seconds
+          ["Todoroki (My Hero Academia)", "Zuko (Avatar)"], // Cicatrice au visage, pouvoir du feu, traumatisme lié au père
+          ["Shigaraki (My Hero Academia)", "Mahito (Jujutsu Kaisen)"], // Antagonistes pâles aux cheveux clairs qui détruisent par simple contact
+          ["Endeavor (My Hero Academia)", "Ozai (Avatar)"] // Pères tyranniques maîtrisant le feu, obsédés par la puissance
         ],
         "Hunter x Hunter": [
-          ["Gon (Hunter x Hunter)", "Midoriya (My Hero Academia)"],
-          ["Killua (Hunter x Hunter)", "Sasuke (Naruto)"],
-          ["Hisoka (Hunter x Hunter)", "Joker (DC)"],
-          ["Meruem (Hunter x Hunter)", "Cell (Dragon Ball)"]
+          ["Gon (Hunter x Hunter)", "Luffy (One Piece)"], // Enfants naïfs, optimistes, partis à l'aventure en tenue simple
+          ["Killua (Hunter x Hunter)", "Sasuke (Naruto)"], // Prodiges aux pouvoirs électriques, issus d'une famille sombre
+          ["Killua (Hunter x Hunter)", "Zenitsu (Demon Slayer)"], // Combattants ultra rapides utilisant la foudre
+          ["Hisoka (Hunter x Hunter)", "Joker (DC)"], // Clowns psychopathes imprévisibles fascinés par leur adversaire
+          ["Kurapika (Hunter x Hunter)", "Sasuke (Naruto)"], // Yeux écarlates, vengeance de clan, chaînes/lames
+          ["Meruem (Hunter x Hunter)", "Cell (Dragon Ball)"] // Rois parfaits à l'apparence d'insecte humanoïde
         ],
         "Death Note": [
-          ["Light Yagami (Death Note)", "Lelouch (Code Geass)"],
-          ["L (Death Note)", "Shikamaru (Naruto)"],
-          ["Ryuk (Death Note)", "Joker (DC)"]
+          ["Light Yagami (Death Note)", "Lelouch (Code Geass)"], // Étudiants génies qui obtiennent un pouvoir occulte pour refaire le monde
+          ["L (Death Note)", "Shikamaru (Naruto)"], // Détectives/stratèges surdoués au look négligé
+          ["L (Death Note)", "Sherlock Holmes (Films cultes)"], // Détectives excentriques obsessionnels
+          ["Ryuk (Death Note)", "Rem (Death Note)"], // Dieux de la mort liés à un cahier maudit
+          ["Misa Amane (Death Note)", "Harley Quinn (DC)"] // Blondes excentriques totalement dévouées à un génie du mal
         ],
         "Attaque des Titans": [
-          ["Eren Yeager (Attaque des Titans)", "Lelouch (Code Geass)"],
-          ["Levi (Attaque des Titans)", "Zoro (One Piece)"],
-          ["Mikasa (Attaque des Titans)", "Rukia (Bleach)"]
+          ["Eren Yeager (Attaque des Titans)", "Lelouch (Code Geass)"], // Prêts à devenir le monstre ultime pour libérer les leurs
+          ["Eren Yeager (Attaque des Titans)", "Kaneki Ken (Tokyo Ghoul)"], // Humains transformés en créatures qu'ils combattaient
+          ["Levi (Attaque des Titans)", "Zoro (One Piece)"], // Combattants stoïques à double lame, redoutés de tous
+          ["Mikasa (Attaque des Titans)", "2B (Jeux Vidéo)"], // Guerrières silencieuses aux cheveux noirs courts, dévouées
+          ["Erwin Smith (Attaque des Titans)", "Roy Mustang (Fullmetal Alchemist)"], // Commandants charismatiques prêts aux pires sacrifices
+          ["Titan Colossal (Attaque des Titans)", "Godzilla (Films cultes)"] // Créatures gigantesques incarnant la destruction massive
         ]
       },
       "Séries & Films 🎬": {
         "Star Wars": [
-          ["Luke Skywalker (Star Wars)", "Harry Potter (Harry Potter)"],
-          ["Darth Vader (Star Wars)", "Voldemort (Harry Potter)"],
-          ["Yoda (Star Wars)", "Dumbledore (Harry Potter)"],
-          ["Han Solo (Star Wars)", "Jack Sparrow (Films)"],
-          ["Mandalorian (Star Wars)", "Geralt de Riv (Jeux Vidéo)"]
+          ["Luke Skywalker (Star Wars)", "Harry Potter (Harry Potter)"], // Orphelins élevés par tante/oncle qui découvrent un destin mystique
+          ["Dark Vador (Star Wars)", "Voldemort (Harry Potter)"], // Seigneurs noirs iconiques, respiration/voix glaçante, lien avec le héros
+          ["Dark Vador (Star Wars)", "Obito Uchiwa (Naruto)"], // Anciens héros défigurés sous un masque, manipulés vers le côté obscur
+          ["Yoda (Star Wars)", "Dumbledore (Harry Potter)"], // Vieux maîtres sages légendaires qui guident l'élu
+          ["Yoda (Star Wars)", "Maître Oogway (Films cultes)"], // Vieux maîtres verts minuscules/lents aux paroles philosophiques
+          ["Han Solo (Star Wars)", "Jack Sparrow (Films cultes)"], // Contrebandiers/pirates roublards, charmeurs et chanceux
+          ["Han Solo (Star Wars)", "Indiana Jones (Films cultes)"], // Aventuriers cyniques au grand cœur avec un équipement iconique
+          ["Mandalorian (Star Wars)", "Geralt de Riv (Jeux Vidéo)"], // Chasseurs solitaires taiseux qui protègent un enfant spécial
+          ["Obi-Wan Kenobi (Star Wars)", "Kakashi (Naruto)"], // Mentors patients dont l'ancien disciple/ami a basculé
+          ["Chewbacca (Star Wars)", "Groot (Marvel)"] // Grands compagnons fidèles qui ne parlent pas notre langue
         ],
         "Harry Potter": [
-          ["Harry Potter (Harry Potter)", "Luke Skywalker (Star Wars)"],
-          ["Voldemort (Harry Potter)", "Darth Vader (Star Wars)"],
-          ["Dumbledore (Harry Potter)", "Gandalf (Films)"],
-          ["Drago Malefoy (Harry Potter)", "Zuko (Avatar)"]
+          ["Harry Potter (Harry Potter)", "Percy Jackson (Films cultes)"], // Ados à lunettes/épée découvrant un monde caché de magie/dieux
+          ["Voldemort (Harry Potter)", "Orochimaru (Naruto)"], // Sorciers/ninjas pâles obsédés par l'immortalité et les serpents
+          ["Dumbledore (Harry Potter)", "Gandalf (Films cultes)"], // Grands sorciers à longue barbe blanche et chapeau
+          ["Hermione Granger (Harry Potter)", "Annabeth Chase (Films cultes)"], // Génies de l'équipe qui sauvent le héros grâce aux livres
+          ["Drago Malefoy (Harry Potter)", "Bakugo (My Hero Academia)"], // Rivaux blonds arrogants de l'école
+          ["Dobby (Harry Potter)", "Gollum (Films cultes)"] // Petites créatures aux grands yeux à la syntaxe particulière
         ],
         "Game of Thrones": [
-          ["Jon Snow (Game of Thrones)", "Aragorn (Films)"],
-          ["Daenerys (Game of Thrones)", "Eren Yeager (Attaque des Titans)"],
-          ["Arya Stark (Game of Thrones)", "Killua (Hunter x Hunter)"],
-          ["Tyrion Lannister (Game of Thrones)", "Shikamaru (Naruto)"]
+          ["Jon Snow (Game of Thrones)", "Aragorn (Films cultes)"], // Héritiers cachés du trône, épéistes nobles du Nord/Rôdeurs
+          ["Daenerys (Game of Thrones)", "Eren Yeager (Attaque des Titans)"], // Libérateurs qui finissent par brûler/écraser leurs ennemis
+          ["Arya Stark (Game of Thrones)", "Killua (Hunter x Hunter)"], // Jeunes assassins agiles entraînés à tuer sans émotion
+          ["Tyrion Lannister (Game of Thrones)", "Loki (Marvel)"], // Cadets rusés, buveurs, sarcastiques et sous-estimés par leur famille
+          ["Le Roi de la Nuit (Game of Thrones)", "Roi-Liche Arthas (Jeux Vidéo)"] // Seigneurs de glace commandant une armée de morts-vivants
         ],
         "Films cultes": [
-          ["John Wick (Films)", "Le Punisher (Marvel)"],
-          ["Neo (Matrix)", "Luke Skywalker (Star Wars)"],
-          ["Jack Sparrow (Films)", "Luffy (One Piece)"],
-          ["Joker (Films)", "Hisoka (Hunter x Hunter)"],
-          ["Terminator (Films)", "Robocop (Films)"]
+          ["John Wick (Films cultes)", "Le Punisher (Marvel)"], // Justiciers implacables en noir motivés par la perte de leurs proches
+          ["Neo (Matrix)", "Luke Skywalker (Star Wars)"], // Élus guidés par un mentor pour renverser un empire/système
+          ["Jack Sparrow (Films cultes)", "Luffy (One Piece)"], // Capitaines pirates excentriques à la recherche d'un trésor mythique
+          ["Joker (Films cultes)", "Le Bouffon Vert (Marvel)"], // Génies du chaos au rire démentiel
+          ["Terminator (Films cultes)", "RoboCop (Films cultes)"], // Cyborgs iconiques des années 80 armés jusqu'aux dents
+          ["Gandalf (Films cultes)", "Dumbledore (Harry Potter)"], // Vieux magiciens sages à barbe blanche
+          ["Gollum (Films cultes)", "Dobby (Harry Potter)"], // Créatures chétives obsédées par un objet/maître
+          ["James Bond (Films cultes)", "Ethan Hunt (Films cultes)"], // Agents secrets en costume réalisant des cascades impossibles
+          ["Rocky Balboa (Films cultes)", "Ip Man (Films cultes)"] // Légendes du combat au corps à corps au mental d'acier
         ]
       },
       "Comics & Super-héros 🦸": {
         "Marvel": [
-          ["Spider-Man (Marvel)", "Batman (DC)"],
-          ["Iron Man (Marvel)", "Batman (DC)"],
-          ["Captain America (Marvel)", "Superman (DC)"],
-          ["Thor (Marvel)", "Superman (DC)"],
-          ["Hulk (Marvel)", "Broly (Dragon Ball)"],
-          ["Thanos (Marvel)", "Darkseid (DC)"],
-          ["Deadpool (Marvel)", "Wolverine (Marvel)"]
+          ["Spider-Man (Marvel)", "Nightwing (DC)"], // Héros acrobatiques pleins d'humour, protègent leur ville la nuit
+          ["Spider-Man (Marvel)", "Deku (My Hero Academia)"], // Jeunes héros agiles avec un sens du danger et des liens/fouets
+          ["Iron Man (Marvel)", "Batman (DC)"], // Milliardaires sans super-pouvoirs qui compensent par la technologie
+          ["Captain America (Marvel)", "Superman (DC)"], // Icônes patriotiques en bleu et rouge au sens moral irréprochable
+          ["Thor (Marvel)", "Shazam (DC)"], // Héros liés à la foudre et à la mythologie/magie
+          ["Hulk (Marvel)", "Broly (Dragon Ball)"], // Géants verts à la force illimitée déclenchée par la colère
+          ["Thanos (Marvel)", "Darkseid (DC)"], // Titans cosmiques conquérants à la recherche d'artefacts ultimes
+          ["Deadpool (Marvel)", "Deathstroke (DC)"], // Mercenaires masqués en rouge/noir armés de sabres et pistolets
+          ["Wolverine (Marvel)", "Guts (Manga)"], // Guerriers solitaires marqués par la souffrance, rage animale, lames
+          ["Doctor Strange (Marvel)", "John Constantine (DC)"], // Sorciers arrogants maîtrisant les arts mystiques et dimensions
+          ["Loki (Marvel)", "Itachi (Naruto)"], // Frères ambigus maîtres de l'illusion
+          ["Venom (Marvel)", "Spawn (Comics)"] // Antihéros sombres symbiotiques/démoniaques aux dents/chaînes acérées
         ],
         "DC": [
-          ["Batman (DC)", "Iron Man (Marvel)"],
-          ["Superman (DC)", "Goku (Dragon Ball)"],
-          ["Wonder Woman (DC)", "Captain Marvel (Marvel)"],
-          ["Joker (DC)", "Le Bouffon Vert (Marvel)"],
-          ["Flash (DC)", "Quicksilver (Marvel)"]
+          ["Batman (DC)", "Iron Man (Marvel)"], // Génies milliardaires en armure/costume sombre avec des gadgets
+          ["Batman (DC)", "Moon Knight (Marvel)"], // Justiciers nocturnes sombres utilisant la peur
+          ["Superman (DC)", "Goku (Dragon Ball)"], // Survivants d'une planète détruite, défenseurs ultimes de la Terre
+          ["Wonder Woman (DC)", "Captain Marvel (Marvel)"], // Guerrières surpuissantes quasi-invincibles
+          ["Joker (DC)", "Hisoka (Hunter x Hunter)"], // Psychopathes maquillé en clown jouant avec les cartes/lames
+          ["Flash (DC)", "Quicksilver (Marvel)"], // Bolides capables de courir plus vite que le son/la lumière
+          ["Aquaman (DC)", "Namor (Marvel)"], // Rois d'Atlantide commandant les océans avec un trident
+          ["Green Lantern (DC)", "Nova (Marvel)"] // Policiers intergalactiques tirant leur pouvoir d'un anneau/casque cosmique
         ],
         "The Boys": [
-          ["Homelander (The Boys)", "Superman (DC)"],
-          ["Butcher (The Boys)", "Le Punisher (Marvel)"],
-          ["A-Train (The Boys)", "Flash (DC)"],
-          ["Soldier Boy (The Boys)", "Captain America (Marvel)"]
+          ["Homelander (The Boys)", "Omni-Man (Invincible)"], // Parodies terrifiantes de Superman, faux héros impitoyables
+          ["Homelander (The Boys)", "Superman (DC)"], // Capes, vol, vision laser, force divine (l'un pur, l'autre psychopathe)
+          ["Billy Butcher (The Boys)", "Le Punisher (Marvel)"], // Chasseurs sans pitié en manteau noir qui traquent les criminels/supers
+          ["A-Train (The Boys)", "Flash (DC)"], // Super-héros ultra rapides en combinaison moulante
+          ["Soldier Boy (The Boys)", "Captain America (Marvel)"], // Super-soldats cryogénisés avec un bouclier emblématique
+          ["Black Noir (The Boys)", "Snake Eyes (Films cultes)"] // Ninjas silencieux tout en noir armés de katanas
         ]
       },
       "Jeux Vidéo 🎮": {
         "Classiques": [
-          ["Mario (Jeux Vidéo)", "Sonic (Jeux Vidéo)"],
-          ["Link (Jeux Vidéo)", "Zelda (Jeux Vidéo)"],
-          ["Kratos (Jeux Vidéo)", "Doomguy (Jeux Vidéo)"],
-          ["Geralt de Riv (Jeux Vidéo)", "Mandalorian (Star Wars)"],
-          ["Master Chief (Jeux Vidéo)", "Doomguy (Jeux Vidéo)"],
-          ["Lara Croft (Jeux Vidéo)", "Nathan Drake (Jeux Vidéo)"],
-          ["Pikachu (Jeux Vidéo)", "Agumon (Digimon)"]
+          ["Mario (Jeux Vidéo)", "Sonic (Jeux Vidéo)"], // Mascottes historiques rivales du jeu de plateforme
+          ["Link (Jeux Vidéo)", "Cloud Strife (Jeux Vidéo)"], // Épéistes légendaires silencieux/ténébreux sauvant un monde fantastique
+          ["Kratos (Jeux Vidéo)", "Doomguy (Jeux Vidéo)"], // Guerriers ultra-violents qui massacrent des panthéons entiers
+          ["Kratos (Jeux Vidéo)", "Guts (Manga)"], // Guerriers musclés cicatrisés portant une lourde arme et une rage froide
+          ["Geralt de Riv (Jeux Vidéo)", "Mandalorian (Star Wars)"], // Chasseurs de primes/monstres stoïques avec une fille adoptive spéciale
+          ["Master Chief (Jeux Vidéo)", "Doomguy (Jeux Vidéo)"], // Super-soldats en armure verte intégrale sauvant l'humanité
+          ["Lara Croft (Jeux Vidéo)", "Nathan Drake (Jeux Vidéo)"], // Chasseurs de trésors acrobates explorant des temples piégés
+          ["Pikachu (Jeux Vidéo)", "Agumon (Manga)"], // Créatures partenaires emblématiques qui évoluent en combat
+          ["Scorpion (Jeux Vidéo)", "Sub-Zero (Jeux Vidéo)"], // Ninjas rivaux iconiques maîtrisant le feu et la glace
+          ["Solid Snake (Jeux Vidéo)", "Sam Fisher (Jeux Vidéo)"], // Agents secrets spécialistes de l'infiltration tactique
+          ["Ryu (Jeux Vidéo)", "Ken Masters (Jeux Vidéo)"], // Maîtres d'arts martiaux rivaux en kimono lançant des boules d'énergie
+          ["Ezio Auditore (Jeux Vidéo)", "Altaïr (Jeux Vidéo)"], // Assassins encapuchonnés sautant sur les toits avec une lame secrète
+          ["Arthur Morgan (Jeux Vidéo)", "John Marston (Jeux Vidéo)"], // Hors-la-loi du Far West en quête de rédemption
+          ["2B (Jeux Vidéo)", "Raiden (Jeux Vidéo)"] // Cyborgs rapides maniant le katana avec les yeux bandés/cachés
         ]
       }
     };
-
 
     const CATEGORIES_META = {
       "One Piece": { emoji: "⚓", color: "#ff9900" },
@@ -2553,24 +2575,74 @@
       "Dragon Ball": { emoji: "⚡", color: "#f59e0b" },
       "My Hero Academia": { emoji: "💥", color: "#10b981" },
       "Hunter x Hunter": { emoji: "🎴", color: "#3b82f6" },
-      "Bleach": { emoji: "⚔️", color: "#6366f1" },
       "Death Note": { emoji: "📓", color: "#111827" },
-      "Demon Slayer": { emoji: "🌸", color: "#ec4899" },
       "Attaque des Titans": { emoji: "🧱", color: "#78716c" },
-      "One Punch Man": { emoji: "👊", color: "#eab308" },
-      "Fairy Tail": { emoji: "✨", color: "#a78bfa" },
-      "Tokyo Revengers": { emoji: "🪖", color: "#ef4444" },
       "Marvel": { emoji: "🦸", color: "#dc2626" },
       "DC": { emoji: "🦇", color: "#1d4ed8" },
       "The Boys": { emoji: "🔴", color: "#facc15" },
       "Star Wars": { emoji: "🌌", color: "#4ade80" },
       "Harry Potter": { emoji: "🪄", color: "#7c3aed" },
       "Game of Thrones": { emoji: "👑", color: "#d97706" },
-      "Breaking Bad": { emoji: "🧪", color: "#84cc16" },
       "Films cultes": { emoji: "🎬", color: "#f97316" },
-      "Disney / Pixar": { emoji: "🏰", color: "#60a5fa" },
-      "Jeux Video": { emoji: "🎮", color: "#34d399" },
+      "Classiques": { emoji: "🎮", color: "#34d399" },
     };
+
+    // ══════════════════════════════════════════════════════════════════════
+    // SYSTÈME ANTI-RÉPÉTITION (Persistant via localStorage)
+    // ══════════════════════════════════════════════════════════════════════
+    const HISTORY_KEY = 'impostor_league_used_pairs_v1';
+
+    function getUsedPairs() {
+      try {
+        return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function markPairAsUsed(pair) {
+      try {
+        const key = [...pair].sort().join('||');
+        let used = getUsedPairs();
+        if (!used.includes(key)) {
+          used.push(key);
+          // Garde les 150 dernières paires jouées en mémoire
+          if (used.length > 150) used = used.slice(used.length - 150);
+          localStorage.setItem(HISTORY_KEY, JSON.stringify(used));
+        }
+      } catch (e) { }
+    }
+
+    function clearUsedPairs() {
+      try { localStorage.removeItem(HISTORY_KEY); } catch (e) { }
+    }
+
+    function pickSmartPair(validPairs) {
+      // 1. Dédoublonner les paires identiques (ex: Goku/Superman présent dans DBZ et DC)
+      const uniqueMap = new Map();
+      for (const p of validPairs) {
+        const key = [...p].sort().join('||');
+        if (!uniqueMap.has(key)) uniqueMap.set(key, p);
+      }
+      const uniquePairs = Array.from(uniqueMap.entries());
+      const used = new Set(getUsedPairs());
+
+      // 2. Filtrer celles qui n'ont pas encore été jouées récemment
+      let freshPairs = uniquePairs.filter(([key]) => !used.has(key));
+
+      // 3. Si toutes les paires des catégories sélectionnées ont été jouées, on réinitialise le cycle
+      if (freshPairs.length === 0) {
+        freshPairs = uniquePairs;
+        clearUsedPairs();
+        toast('🔄 Toutes les paires vues ! Nouveau cycle lancé.', 'success');
+      }
+
+      // 4. Tirage aléatoire parmi les paires fraîches
+      const chosenEntry = freshPairs[Math.floor(Math.random() * freshPairs.length)];
+      const chosenPair = chosenEntry[1];
+      markPairAsUsed(chosenPair);
+      return chosenPair;
+    }
 
     // ══════════════════════════════════════════
     // STATE
@@ -2580,8 +2652,7 @@
       numUndercover: 1,
       numMrWhite: 0,
       selectedCats: new Set(Object.values(DB).map(g => Object.keys(g)).flat()),
-      // runtime
-      roles: [],          // [{name, role:'civil'|'undercover'|'mrwhite', word, alive:true}]
+      roles: [],
       civilWord: '',
       undercoverWord: '',
       round: 1,
@@ -2636,14 +2707,12 @@
       for (let i = 0; i < 90; i++) {
         const p = document.createElement('div');
         p.className = 'confetti-p';
-        // Pixel sizes: 4, 8, 12
         const size = [4, 8, 12][Math.floor(Math.random() * 3)];
         p.style.cssText = `left:${Math.random() * 100}vw;width:${size}px;height:${size}px;background:${colors[Math.floor(Math.random() * colors.length)]};animation-duration:${Math.random() * 2.5 + 1.5}s;animation-delay:${Math.random() * 1.2}s;border-radius:0;image-rendering:pixelated;`;
         document.body.appendChild(p);
         setTimeout(() => p.remove(), 5000);
       }
     }
-
 
     // ══════════════════════════════════════════
     // SETUP — PLAYERS
@@ -2790,11 +2859,24 @@
       toast('Minimum 1 catégorie conservée', 'warning');
     }
 
+    // ── Récupération intelligente des paires valides ───────────────────────
+    function getValidPairsFromSelectedCats() {
+      let validPairs = [];
+      for (const group of Object.values(DB)) {
+        for (const [catName, catPairs] of Object.entries(group)) {
+          if (!state.selectedCats.has(catName)) continue;
+          for (const pair of catPairs) {
+            validPairs.push(pair);
+          }
+        }
+      }
+      return validPairs;
+    }
+
     // ══════════════════════════════════════════
     // START GAME
     // ══════════════════════════════════════════
     function startGame() {
-      // Collect player names
       state.players = Array.from(document.querySelectorAll('.player-input')).map(i => i.value.trim() || `Joueur ${Array.from(document.querySelectorAll('.player-input')).indexOf(i) + 1}`);
 
       if (state.players.length < 3) { toast('Il faut au moins 3 joueurs !', 'warning'); return; }
@@ -2810,27 +2892,14 @@
         document.getElementById('cats-error').classList.add('show'); return;
       }
 
-      // Pick a word pair from selected categories
-      let validPairs = [];
-      for (const group of Object.values(DB)) {
-        for (const catPairs of Object.values(group)) {
-          for (const pair of catPairs) {
-            const u1Match = pair[0].match(/\(([^)]+)\)$/);
-            const u1 = u1Match ? u1Match[1] : null;
-            const u2Match = pair[1].match(/\(([^)]+)\)$/);
-            const u2 = u2Match ? u2Match[1] : null;
-            if (u1 && u2 && state.selectedCats.has(u1) && state.selectedCats.has(u2)) {
-              validPairs.push(pair);
-            }
-          }
-        }
-      }
+      const validPairs = getValidPairsFromSelectedCats();
       if (validPairs.length === 0) {
         document.getElementById('cats-error').classList.add('show');
         toast('Aucune paire valide avec ces catégories', 'warning');
         return;
       }
-      const pair = rand(validPairs);
+
+      const pair = pickSmartPair(validPairs);
       const flip = Math.random() < .5;
       state.civilWord = flip ? pair[0] : pair[1];
       state.undercoverWord = flip ? pair[1] : pair[0];
@@ -2858,7 +2927,6 @@
     // ══════════════════════════════════════════
     function renderDistribution() {
       const n = state.roles.length;
-      // Progress dots
       const prog = document.getElementById('dist-progress');
       prog.innerHTML = '';
       state.roles.forEach((_, i) => {
@@ -2872,7 +2940,6 @@
       document.getElementById('dist-avatar').textContent = initial(p.name);
       document.getElementById('dist-round-pill').textContent = `JOUEUR ${state.distIndex + 1} / ${n}`;
 
-      // Secret card
       const sc = document.getElementById('secret-card');
       sc.classList.add('blurred');
       const roleTag = document.getElementById('secret-role-tag');
@@ -2892,6 +2959,7 @@
     }
 
     function doReveal() {
+      SFX.reveal();
       document.getElementById('secret-card').classList.remove('blurred');
       document.getElementById('reveal-actions').style.display = 'flex';
       document.getElementById('reveal-btn-wrap').style.display = 'none';
@@ -2907,9 +2975,6 @@
       }
     }
 
-    // ══════════════════════════════════════════
-    // GAME ROUND
-    // ══════════════════════════════════════════
     // ══════════════════════════════════════════
     // CHRONO + TOUR DE PAROLE
     // ══════════════════════════════════════════
@@ -2937,17 +3002,14 @@
       const idx = state.currentSpeaker;
       const name = state.speakingOrder[idx] || '';
 
-      // Current speaker card
       document.getElementById('cs-name').textContent = name;
       csResetChrono();
 
-      // Progress dots
       const prog = document.getElementById('cs-progress');
       prog.innerHTML = state.speakingOrder.map((n, i) =>
         `<div class="cs-dot ${i < idx ? 'done' : i === idx ? 'current' : ''}" title="${n}"></div>`
       ).join('');
 
-      // Speaking list (mini recap)
       const list = document.getElementById('speaking-list');
       list.innerHTML = state.speakingOrder.map((n, i) => {
         const cls = i < idx ? 's-done' : i === idx ? 's-current' : '';
@@ -2960,7 +3022,6 @@
       }).join('');
     }
 
-    // ── Chrono ────────────────────────────────────────────────────────────
     let _csDelayTimer = null;
     function csResetChrono() {
       if (_chronoTimer) clearInterval(_chronoTimer);
@@ -2997,7 +3058,7 @@
       const timeEl = document.getElementById('cs-time');
       const bar = document.getElementById('cs-ring-bar');
       const ratio = _chronoSec / CHRONO_DURATION;
-      const circ = 2 * Math.PI * 34; // r=34
+      const circ = 2 * Math.PI * 34;
       bar.style.strokeDashoffset = circ * (1 - ratio);
 
       timeEl.textContent = _chronoSec;
@@ -3027,7 +3088,6 @@
       csStopChrono();
       state.currentSpeaker++;
       if (state.currentSpeaker >= state.speakingOrder.length) {
-        // Fin du tour — proposer de voter
         renderGameScreen();
         document.getElementById('cs-start-wrap').style.display = 'none';
         document.getElementById('cs-pass-wrap').style.display = 'none';
@@ -3120,12 +3180,10 @@
       const info = document.getElementById('elim-info');
       const alive = state.roles.filter(r => r.alive);
       const undercoverAlive = alive.filter(r => r.role === 'undercover').length;
-      const mrwhiteAlive = alive.filter(r => r.role === 'mrwhite').length;
       info.innerHTML = `<span>👥</span><span>Joueurs restants : ${alive.length} · Imposteurs restants : ${undercoverAlive}</span>`;
 
       const continueBtn = document.getElementById('btn-elim-continue');
 
-      // Mr White gets a guess
       if (player.role === 'mrwhite') {
         continueBtn.textContent = '🎯 Mr White devine...';
         continueBtn.onclick = () => {
@@ -3137,7 +3195,6 @@
         return;
       }
 
-      // Check win conditions
       const winResult = checkWinConditions();
       if (winResult) {
         continueBtn.textContent = 'Voir le résultat 🏆';
@@ -3146,36 +3203,11 @@
         continueBtn.textContent = `Tour ${state.round + 1} →`;
         continueBtn.onclick = () => { state.round++; startRound(); };
       }
-      // Flash + SFX selon rôle éliminé
+
       if (player.role === 'undercover' || player.role === 'mrwhite') SFX.elimUnder();
       else SFX.elimCivil();
       flashScreen(player.role === 'undercover' ? '#ff2255' : player.role === 'mrwhite' ? '#ffffff' : '#00ff88');
       showScreen('screen-elimination');
-    }
-
-    // ══════════════════════════════════════════
-    // MR WHITE GUESS
-    // ══════════════════════════════════════════
-    function checkMrWhite() {
-      const guess = (document.getElementById('mrw-input').value || '').trim().toLowerCase();
-      const civil = state.civilWord.toLowerCase();
-      if (!guess) { toast('Entre une réponse !', 'warning'); return; }
-
-      const correct = guess === civil || civil.includes(guess) || guess.includes(civil);
-
-      if (correct) {
-        showVictory({ winner: 'mrwhite', reason: 'Mr White a deviné le mot civil !' });
-      } else {
-        // Check remaining win conditions
-        const winResult = checkWinConditions();
-        if (winResult) {
-          showVictory(winResult);
-        } else {
-          toast('❌ Mauvaise réponse ! La partie continue.', '');
-          state.round++;
-          startRound();
-        }
-      }
     }
 
     // ══════════════════════════════════════════
@@ -3187,17 +3219,13 @@
       const undercovers = alive.filter(r => r.role === 'undercover');
       const mrwhites = alive.filter(r => r.role === 'mrwhite');
 
-      // All undercovers & mrwhites eliminated
       if (undercovers.length === 0 && mrwhites.length === 0) {
         return { winner: 'civil', reason: 'Tous les imposteurs ont été éliminés !' };
       }
-      // Imposteurs equal or outnumber civils
       if (undercovers.length >= civils.length) {
         return { winner: 'undercover', reason: 'Les Imposteurs ont pris le contrôle !' };
       }
-      // Only 2 or 3 players left with at least 1 undercover
       if (alive.length <= 3 && undercovers.length >= 1) {
-        // If mr white still alive, civils might still win
         if (mrwhites.length === 0) {
           return { winner: 'undercover', reason: 'Trop peu de civils restants !' };
         }
@@ -3226,7 +3254,6 @@
       document.getElementById('v-civil-word').textContent = state.civilWord;
       document.getElementById('v-under-word').textContent = state.undercoverWord;
 
-      // Recap
       const recap = document.getElementById('recap-list');
       recap.innerHTML = '';
       state.roles.forEach(p => {
@@ -3246,14 +3273,14 @@
       if (result.winner === 'civil') { SFX.victory(); spawnConfetti(); flashScreen('#00ff88', 400); }
       else if (result.winner === 'mrwhite') { SFX.victory(); flashScreen('#ffffff', 300); }
       else { SFX.defeat(); flashScreen('#ff2255', 400); }
-      // Boutons mode offline
+
       document.getElementById('victory-btns-online').style.display = 'none';
       document.getElementById('victory-btns-offline').style.display = 'flex';
       showScreen('screen-victory');
     }
 
     // ══════════════════════════════════════════
-    // CONFIRM END
+    // CONFIRM END & RULES
     // ══════════════════════════════════════════
     function confirmEnd() {
       showModal('⏹ Arrêter ?', 'Voulez-vous vraiment mettre fin à la partie en cours ?', [
@@ -3262,9 +3289,6 @@
       ]);
     }
 
-    // ══════════════════════════════════════════
-    // RULES
-    // ══════════════════════════════════════════
     function showRules() {
       showModal('📖 Règles', `
     <div style="font-size:.88rem;line-height:1.8;color:var(--text2)">
@@ -3285,15 +3309,9 @@
       ]);
     }
 
-    // ══════════════════════════════════════════
-    // INIT
-    // ══════════════════════════════════════════
     // ══════════════════════════════════════════════════════════════════════
     // MODE EN LIGNE — Firebase Realtime Database
-    // Remplace ton FIREBASE_CONFIG ci-dessous avec ta config Firebase
     // ══════════════════════════════════════════════════════════════════════
-
-    // ─── CONFIGURATION FIREBASE ─────────────────────────────────────────────
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyDRG5M9RLk-C87WxOPkSIZIQXo66kIuBRo",
       authDomain: "undercover-3b721.firebaseapp.com",
@@ -3303,27 +3321,16 @@
       messagingSenderId: "741841085082",
       appId: "1:741841085082:web:16ee0b9d41f1cf14c2f523"
     };
-    // ────────────────────────────────────────────────────────────────────────
 
     let _fbApp = null;
     let _fbDb = null;
-    let _fbInitTried = false;
 
-    // ── Firebase init robuste ─────────────────────────────────────────────
     function fbGetDb() {
-      // Déjà initialisé
       if (_fbDb) return _fbDb;
-
-      // Vérif SDK chargé
       if (typeof firebase === 'undefined') {
         throw new Error('Firebase SDK non chargé — vérifiez votre connexion internet');
       }
-
-      // Config non remplie
-
-
       try {
-        // Si déjà une app existe (reload), la réutiliser
         if (firebase.apps && firebase.apps.length > 0) {
           _fbApp = firebase.apps[0];
         } else {
@@ -3367,13 +3374,11 @@
       } catch (e) { console.error('olDelete error', e); }
     }
 
-    // ── Génère un code 4 lettres unique ──────────────────────────────────
     function olGenCode() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       return Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
     }
 
-    // ── Objet état online ─────────────────────────────────────────────────
     const OL = {
       roomCode: null,
       _lastElimTarget: -99,
@@ -3388,18 +3393,12 @@
       _elimTarget: -1,
     };
 
-
-    // ── Crée une room (hôte) ──────────────────────────────────────────────
     async function olCreateRoom() {
-      // Vérif config
-
-      // Bouton loading
       const btn = (typeof event !== 'undefined' && event && event.currentTarget) ? event.currentTarget : document.querySelector('.mc-on');
       const origHTML = btn ? btn.innerHTML : '';
       if (btn) { btn.innerHTML = '<span style="opacity:.6">⏳ Connexion…</span>'; btn.style.pointerEvents = 'none'; }
 
       try {
-        // Test connexion Firebase avant de continuer
         fbGetDb();
       } catch (e) {
         if (btn) { btn.innerHTML = origHTML; btn.style.pointerEvents = ''; }
@@ -3463,7 +3462,6 @@
       renderCategoriesTo('ol-categories');
     }
 
-    // ── Rejoindre une room ────────────────────────────────────────────────
     async function olJoin() {
       const name = document.getElementById('ol-join-name').value.trim();
       const code = document.getElementById('ol-join-code').value.trim().toUpperCase();
@@ -3473,13 +3471,11 @@
       if (!name) { errEl.textContent = '❌ Entre ton prénom.'; errEl.classList.add('show'); return; }
       if (code.length !== 4) { errEl.textContent = '❌ Code de 4 caractères.'; errEl.classList.add('show'); return; }
 
-      // Test Firebase
       try { fbGetDb(); } catch (e) {
         errEl.textContent = '❌ Pas de connexion Firebase — vérifie internet.';
         errEl.classList.add('show'); return;
       }
 
-      // Loading
       const joinBtn = document.querySelector('#screen-ol-join .btn-primary');
       const origTxt = joinBtn ? joinBtn.textContent : '';
       if (joinBtn) { joinBtn.textContent = '⏳ Connexion…'; joinBtn.disabled = true; }
@@ -3521,10 +3517,8 @@
       olStartPoll();
     }
 
-    // ── Leave ─────────────────────────────────────────────────────────────
     async function olLeave() {
       olStopPoll();
-      // Stop chronos
       if (typeof _chronoTimer !== 'undefined' && _chronoTimer) { clearInterval(_chronoTimer); _chronoTimer = null; }
       if (_olChronoTimer) { clearInterval(_olChronoTimer); _olChronoTimer = null; }
       if (OL.isHost && OL.roomCode) { await olDelete(OL.roomCode); }
@@ -3533,7 +3527,6 @@
       showScreen('screen-mode');
     }
 
-    // ── Polling toutes les 2s ─────────────────────────────────────────────
     function olStartPoll() { olStopPoll(); OL.pollTimer = setInterval(olPoll, 1000); olPoll(); }
     function olStopPoll() { if (OL.pollTimer) { clearInterval(OL.pollTimer); OL.pollTimer = null; } }
 
@@ -3543,23 +3536,18 @@
       const room = await olRead(OL.roomCode);
       if (!room) {
         _pollFailCount++;
-        // Tolerance: 3 echecs consecutifs avant de couper (reseau instable)
         if (_pollFailCount >= 3) {
           olStopPoll();
           const activeScreen = document.querySelector('.screen.active');
           const curId = activeScreen ? activeScreen.id : '';
-          // Ne pas quitter si on est déjà sur un écran final
           if (!['screen-victory', 'screen-home', 'screen-mode'].includes(curId)) {
             toast('❌ Connexion perdue — retour au menu');
             setTimeout(() => showScreen('screen-mode'), 1500);
           }
-        } else {
-          // Simple echec reseau temporaire, on reessaie
-          console.warn('olPoll: echec #' + _pollFailCount);
         }
         return;
       }
-      _pollFailCount = 0; // reset compteur
+      _pollFailCount = 0;
 
       const activeScreen = document.querySelector('.screen.active');
       const curId = activeScreen ? activeScreen.id : '';
@@ -3570,18 +3558,14 @@
         } else if (curId === 'screen-ol-wait') {
           olRenderWaitLobby(room);
         } else if (!['screen-ol-host', 'screen-ol-wait'].includes(curId)) {
-          // L'hôte a relancé depuis n'importe quel écran → attente
           showScreen('screen-ol-wait');
           olRenderWaitLobby(room);
         }
       }
       else if (room.phase === 'card') {
-        // Afficher la carte si pas encore sur cet écran
         if (curId !== 'screen-ol-card') {
           olShowMyCard(room);
         }
-        // Failsafe : si tout le monde est ready mais phase pas changée
-        // (race condition entre deux joueurs) → forcer 'talk'
         if (room.players.every(p => p.ready) && OL.isHost) {
           room.phase = 'talk';
           room.speakerIdx = 0;
@@ -3590,14 +3574,12 @@
         }
       }
       else if (['talk', 'vote', 'endofturn'].includes(room.phase)) {
-        // Aller sur l'écran de jeu depuis n'importe où
         if (curId !== 'screen-ol-game') {
           showScreen('screen-ol-game');
         }
         olRenderGame(room);
       }
       else if (room.phase === 'elim') {
-        // Afficher élim seulement une fois (évite de réinitialiser le bouton)
         if (curId !== 'screen-elimination' || OL._lastElimTarget !== room.elimTarget) {
           OL._lastElimTarget = room.elimTarget;
           olShowElim(room);
@@ -3615,7 +3597,6 @@
       }
     }
 
-    // ── Lobby renders ─────────────────────────────────────────────────────
     function olRenderHostLobby(room) {
       document.getElementById('ol-host-count').textContent = room.players.length + ' connecté' + (room.players.length > 1 ? 's' : '');
       document.getElementById('ol-host-players').innerHTML = room.players.map((p, i) => `
@@ -3635,7 +3616,6 @@
     </div>`).join('');
     }
 
-    // ── Host lance la partie ──────────────────────────────────────────────
     async function olHostStart() {
       const startBtn = document.querySelector('#screen-ol-host .btn-primary');
       if (startBtn) { startBtn.textContent = '⏳ Lancement…'; startBtn.disabled = true; }
@@ -3665,32 +3645,18 @@
       }
       roleErr.classList.remove('show');
 
-      // Choisir paire de mots
-      let validPairs = [];
-      for (const group of Object.values(DB)) {
-        for (const catPairs of Object.values(group)) {
-          for (const p of catPairs) {
-            const u1Match = p[0].match(/\(([^)]+)\)$/);
-            const u1 = u1Match ? u1Match[1] : null;
-            const u2Match = p[1].match(/\(([^)]+)\)$/);
-            const u2 = u2Match ? u2Match[1] : null;
-            if (u1 && u2 && state.selectedCats.has(u1) && state.selectedCats.has(u2)) {
-              validPairs.push(p);
-            }
-          }
-        }
-      }
+      const validPairs = getValidPairsFromSelectedCats();
       if (!validPairs.length) {
         toast('❌ Sélectionne plus de catégories (aucune paire valide)');
         if (startBtn) { startBtn.textContent = '🚀 LANCER LA PARTIE'; startBtn.disabled = false; }
         return;
       }
-      const pair = validPairs[Math.floor(Math.random() * validPairs.length)];
+
+      const pair = pickSmartPair(validPairs);
       const flip = Math.random() < .5;
       const civilWord = flip ? pair[0] : pair[1];
       const undercoverWord = flip ? pair[1] : pair[0];
 
-      // Assigner les rôles
       const order = [...Array(n).keys()].sort(() => Math.random() - .5);
       const assignments = new Array(n);
       order.forEach((pi, pos) => {
@@ -3713,7 +3679,6 @@
       room.numUndercover = OL.numUndercover;
       room.numMrWhite = OL.numMrWhite;
       room.elimTarget = -1;
-      // L'hôte (index 0) n'est plus auto-ready — il doit voir sa carte
       room.players = room.players.map((p, i) => ({ ...p, alive: true, ready: false, voted: false, vote: null }));
 
       const ok = await olWrite(OL.roomCode, room);
@@ -3723,7 +3688,6 @@
       }
     }
 
-    // ── Card reveal ───────────────────────────────────────────────────────
     function olShowMyCard(room) {
       const me = room.players[OL.myIndex];
       const asgn = room.assignments[OL.myIndex];
@@ -3751,19 +3715,15 @@
     }
 
     async function olCardDone() {
-      // Marquer ce joueur comme ready
       let room = await olRead(OL.roomCode);
       if (!room) return;
 
-      // Déjà ready ? (double-clic protection)
       if (room.players[OL.myIndex].ready) {
         if (room.phase === 'talk') { showScreen('screen-ol-game'); olPoll(); }
         return;
       }
 
       room.players[OL.myIndex].ready = true;
-
-      // Vérifier si tous ready (incluant l'hôte qui est auto-ready)
       const allReady = room.players.every(p => p.ready);
 
       if (allReady && room.phase === 'card') {
@@ -3787,7 +3747,6 @@
       }
     }
 
-    // ── Online chrono ─────────────────────────────────────────────────────
     let _olChronoTimer = null;
     let _olChronoSec = 60;
 
@@ -3802,8 +3761,8 @@
     }
 
     function olCsStart() {
-      if (OL._passLocked) return; // anti-spam
-      OL._passLocked = false; // reset pour le pass
+      if (OL._passLocked) return;
+      OL._passLocked = false;
       SFX.start();
       document.getElementById('ol-cs-start-wrap').style.display = 'none';
       document.getElementById('ol-cs-pass-wrap').style.display = 'block';
@@ -3843,15 +3802,13 @@
     }
 
     async function olCsPass() {
-      if (OL._passLocked) return; // anti-spam
+      if (OL._passLocked) return;
       OL._passLocked = true;
       SFX.pass();
       if (_olChronoTimer) { clearInterval(_olChronoTimer); _olChronoTimer = null; }
-      // Cacher le bouton immédiatement
       document.getElementById('ol-cs-pass-wrap').style.display = 'none';
       const room = await olRead(OL.roomCode);
       if (!room) { OL._passLocked = false; return; }
-      // Vérifier que c'est bien notre tour (anti-spam sécurité)
       const aliveOrder = room.speakingOrder.filter(i => room.players[i].alive);
       const currentPIdx = aliveOrder[room.speakerIdx || 0];
       if (currentPIdx !== OL.myIndex) { OL._passLocked = false; return; }
@@ -3879,7 +3836,6 @@
       await olWrite(OL.roomCode, room);
     }
 
-    // ── Game render ───────────────────────────────────────────────────────
     function olRenderGame(room) {
       const alive = room.players.map((p, i) => ({ ...p, idx: i })).filter(p => p.alive);
       document.getElementById('ol-round-badge').textContent = 'TOUR ' + room.round;
@@ -3907,7 +3863,6 @@
       else if (room.phase === 'vote') {
         document.getElementById('ol-phase-talk').style.display = 'none';
         document.getElementById('ol-phase-vote').style.display = 'block';
-        // Reset résultats si nouveau vote (nouvelle élimination)
         olRenderVote(room, alive);
       }
     }
@@ -3938,7 +3893,7 @@
         if (isMyTurn && (Date.now() - OL._turnStartTs < 2000)) {
           SFX.start();
         }
-        olCsTick(); // initial tick
+        olCsTick();
       }
 
       if (isMyTurn) {
@@ -3951,7 +3906,6 @@
         if (waitMsg) waitMsg.textContent = `C'est au tour de ${currentPlayer ? currentPlayer.name : ''}…`;
       }
 
-      // Progress dots
       const prog = document.getElementById('ol-cs-progress');
       prog.innerHTML = aliveOrder.map((pi, i) =>
         `<div class="cs-dot ${i < speakerIdx ? 'done' : i === speakerIdx ? 'current' : ''}" title="${escHtml(room.players[pi].name)}"></div>`
@@ -3996,7 +3950,6 @@
     function olRenderVote(room, alive) {
       OL.voteSubmitted = (room.players && room.players[OL.myIndex]) ? room.players[OL.myIndex].voted : false;
       const el = document.getElementById('ol-vote-list');
-      // Reset résultats (ancienne partie)
       const resultsEl = document.getElementById('ol-vote-results');
       if (resultsEl) resultsEl.style.display = 'none';
       const elimBtn = document.getElementById('ol-host-elim-btn');
@@ -4016,7 +3969,6 @@
         document.getElementById('ol-vote-sent').classList.add('show');
       }
 
-      // Résultats (host seulement quand tout le monde a voté)
       if (OL.isHost) {
         const aliveCount = room.players.filter(p => p.alive).length;
         const totalVoted = room.players.filter(p => p.alive && p.voted).length;
@@ -4077,7 +4029,6 @@
       room.players[idx].alive = false;
       room.elimTarget = idx;
 
-      // Vérifier victoire
       const aliveIdx = room.players.map((p, i) => p.alive ? i : -1).filter(i => i >= 0);
       const ucAlive = aliveIdx.filter(i => (room.assignments && room.assignments[i] ? room.assignments[i].role : null) === 'undercover');
       const mwAlive = aliveIdx.filter(i => (room.assignments && room.assignments[i] ? room.assignments[i].role : null) === 'mrwhite');
@@ -4115,7 +4066,6 @@
       cont.textContent = 'Continuer →';
       cont.onclick = async () => {
         if (OL.isHost) {
-          // Seul l'hôte écrit la transition vers talk
           const r = await olRead(OL.roomCode);
           if (r && (r.phase === 'elim')) {
             r.phase = 'talk';
@@ -4124,11 +4074,9 @@
             await olWrite(OL.roomCode, r);
           }
         }
-        // Tout le monde retourne au jeu — le poll synchronise
         showScreen('screen-ol-game');
         olPoll();
       };
-      // SFX + flash
       if (asgn.role === 'undercover' || asgn.role === 'mrwhite') SFX.elimUnder();
       else SFX.elimCivil();
       flashScreen(asgn.role === 'undercover' ? '#ff2255' : asgn.role === 'mrwhite' ? '#ffffff' : '#00ff88');
@@ -4136,9 +4084,7 @@
     }
 
     function olShowVictory(room) {
-      // Ne pas stopper le poll pour les non-hôtes — ils doivent recevoir la relance
       if (OL.isHost) olStopPoll();
-      // Les non-hôtes continuent à poller pour détecter phase='lobby'
       const w = room.winner;
       const emoji = { civil: '🎉', undercover: '😈', mrwhite: '🤍' };
       const title = { civil: 'CIVILS GAGNENT !', undercover: 'UNDERCOVER GAGNE !', mrwhite: 'MR WHITE GAGNE !' };
@@ -4157,7 +4103,6 @@
       if (w === 'civil') { spawnConfetti(); flashScreen('#00ff88', 400); SFX.victory(); }
       else if (w === 'mrwhite') { flashScreen('#ffffff', 300); SFX.victory(); }
       else { flashScreen('#ff2255', 400); SFX.defeat(); }
-      // Boutons adaptés selon le rôle (hôte/joueur)
       document.getElementById('victory-btns-online').style.display = 'flex';
       document.getElementById('victory-btns-offline').style.display = 'none';
       document.getElementById('victory-host-btns').style.display = OL.isHost ? 'block' : 'none';
@@ -4169,13 +4114,11 @@
       const room = await olRead(OL.roomCode).catch(() => null);
       const guess = document.getElementById('mrw-input').value.trim().toLowerCase();
       if (!room) {
-        // Mode offline
         const civil = state.civilWord.toLowerCase();
         const matches = guess.length > 0 && (guess === civil || civil.includes(guess) || guess.includes(civil));
         const wc = checkWinConditions(); showVictory(matches ? { winner: 'mrwhite', reason: 'Mr White a deviné !' } : (wc || { winner: 'civil', reason: 'Fin de partie !' }));
         return;
       }
-      // Mode online
       const civil = room.civilWord.toLowerCase();
       const matches = guess.length > 0 && (guess === civil || civil.includes(guess) || guess.includes(civil));
       const r2 = await olRead(OL.roomCode);
@@ -4185,16 +4128,12 @@
       olShowVictory(r2);
     }
 
-
-    // ── Rejouer / Accueil depuis Victory ──────────────────────────────────
     async function onRejouer() {
       if (_olChronoTimer) { clearInterval(_olChronoTimer); _olChronoTimer = null; }
 
-      // Si on était en ligne → remettre la room en lobby pour rejouer
       if (OL.roomCode && OL.isHost) {
         const room = await olRead(OL.roomCode);
         if (room) {
-          // Reset room en lobby avec les mêmes joueurs
           room.phase = 'lobby';
           room.assignments = [];
           room.civilWord = '';
@@ -4207,7 +4146,6 @@
           room.players = room.players.map(p => ({ ...p, alive: true, ready: false, voted: false, vote: null }));
           room.ts = Date.now();
           await olWrite(OL.roomCode, room);
-          // L'hôte retourne à l'écran de config de room
           OL.voteSubmitted = false; _pollFailCount = 0; _olSelectedVote = -1;
           OL._lastElimTarget = -99; OL._elimTarget = -1; OL._passLocked = false;
           if (_olChronoTimer) { clearInterval(_olChronoTimer); _olChronoTimer = null; }
@@ -4219,7 +4157,6 @@
       }
 
       if (OL.roomCode && !OL.isHost) {
-        // Les non-hôtes attendent que l'hôte relance
         OL.voteSubmitted = false; _pollFailCount = 0; _olSelectedVote = -1;
         OL._lastElimTarget = -99; OL._elimTarget = -1; OL._passLocked = false;
         if (_olChronoTimer) { clearInterval(_olChronoTimer); _olChronoTimer = null; }
@@ -4228,16 +4165,8 @@
       }
 
       if (!OL.roomCode) {
-        // Hors ligne → retour écran setup avec joueurs actuels (reset partiel) ou relancer direct
         startGame();
       }
-    }
-
-    function promptRestartGame() {
-      showModal('🔄 Relancer ?', 'Voulez-vous relancer une nouvelle partie avec ces mêmes joueurs ?', [
-        { label: 'Annuler', cls: 'btn-ghost' },
-        { label: 'Relancer', cls: 'btn-primary', action: onRejouer }
-      ]);
     }
 
     async function olReRevealCard() {
@@ -4257,12 +4186,11 @@
         {
           label: 'Relancer', cls: 'btn-primary', action: async () => {
             onRejouer();
-            setTimeout(olHostStart, 500); // Relance automatiquement après reset
+            setTimeout(olHostStart, 500);
           }
         }
       ]);
     }
-
 
     function onAccueil() {
       olStopPoll();
@@ -4270,7 +4198,6 @@
       OL.roomCode = null; OL.myName = null; OL.isHost = false; OL.myIndex = -1;
       showScreen('screen-home');
     }
-
 
     // ══════════════════════════════════════════
     // SCREEN FLASH EFFECT
@@ -4292,21 +4219,13 @@
     // PIXEL CHARACTERS — background animation
     // ══════════════════════════════════════════
     const PIXEL_CHARS_SVG = [
-      // Luffy chapeau
       `<svg viewBox="0 0 16 16" width="40" height="40"><rect x="3" y="2" width="10" height="2" fill="#cc0000"/><rect x="1" y="4" width="14" height="1" fill="#cc0000"/><rect x="4" y="5" width="8" height="6" fill="#ffcc88"/><rect x="5" y="7" width="2" height="2" fill="#222"/><rect x="9" y="7" width="2" height="2" fill="#222"/><rect x="6" y="10" width="4" height="1" fill="#cc4400"/><rect x="3" y="11" width="10" height="2" fill="#ffcc88"/><rect x="2" y="13" width="12" height="1" fill="#cc0000"/></svg>`,
-      // Naruto
       `<svg viewBox="0 0 16 16" width="40" height="40"><rect x="4" y="1" width="8" height="2" fill="#ffcc00"/><rect x="3" y="3" width="10" height="6" fill="#ffcc88"/><rect x="4" y="5" width="2" height="2" fill="#333"/><rect x="10" y="5" width="2" height="2" fill="#333"/><rect x="5" y="8" width="6" height="1" fill="#cc4400"/><rect x="3" y="9" width="1" height="2" fill="#ff8800"/><rect x="12" y="9" width="1" height="2" fill="#ff8800"/><rect x="4" y="11" width="8" height="3" fill="#ee8800"/></svg>`,
-      // Batman
       `<svg viewBox="0 0 16 16" width="40" height="40"><rect x="1" y="2" width="3" height="4" fill="#222"/><rect x="12" y="2" width="3" height="4" fill="#222"/><rect x="4" y="1" width="8" height="7" fill="#333"/><rect x="5" y="3" width="2" height="2" fill="#ffee88"/><rect x="9" y="3" width="2" height="2" fill="#ffee88"/><rect x="4" y="8" width="8" height="6" fill="#222"/><rect x="3" y="9" width="10" height="1" fill="#444"/><rect x="6" y="6" width="4" height="1" fill="#ffee88"/></svg>`,
-      // Goku
       `<svg viewBox="0 0 16 16" width="40" height="40"><rect x="3" y="0" width="10" height="3" fill="#111"/><rect x="4" y="3" width="8" height="5" fill="#ffcc88"/><rect x="5" y="5" width="2" height="2" fill="#222"/><rect x="9" y="5" width="2" height="2" fill="#222"/><rect x="6" y="7" width="4" height="1" fill="#cc3300"/><rect x="3" y="8" width="10" height="5" fill="#ee8800"/><rect x="5" y="8" width="6" height="1" fill="#ffaa00"/></svg>`,
-      // Spider-Man
       `<svg viewBox="0 0 16 16" width="40" height="40"><rect x="4" y="2" width="8" height="7" fill="#cc0000"/><rect x="5" y="3" width="2" height="3" fill="#fff"/><rect x="9" y="3" width="2" height="3" fill="#fff"/><rect x="4" y="9" width="4" height="4" fill="#cc0000"/><rect x="8" y="9" width="4" height="4" fill="#0000cc"/><rect x="3" y="5" width="1" height="3" fill="#cc0000"/><rect x="12" y="5" width="1" height="3" fill="#cc0000"/></svg>`,
-      // Pikachu
       `<svg viewBox="0 0 16 16" width="40" height="40"><rect x="2" y="0" width="2" height="4" fill="#222"/><rect x="12" y="0" width="2" height="4" fill="#222"/><rect x="4" y="3" width="8" height="7" fill="#ffee00"/><rect x="5" y="5" width="2" height="2" fill="#222"/><rect x="9" y="5" width="2" height="2" fill="#222"/><rect x="7" y="8" width="2" height="1" fill="#222"/><rect x="2" y="7" width="2" height="2" fill="#ff6666"/><rect x="12" y="7" width="2" height="2" fill="#ff6666"/><rect x="4" y="10" width="8" height="3" fill="#ffee00"/></svg>`,
-      // Joker card
       `<svg viewBox="0 0 16 16" width="40" height="40"><rect x="2" y="1" width="12" height="14" fill="#fff"/><rect x="3" y="2" width="10" height="12" fill="#f5f5f5"/><rect x="4" y="3" width="3" height="1" fill="#222"/><rect x="9" y="3" width="3" height="1" fill="#222"/><rect x="6" y="7" width="4" height="4" fill="#cc0000"/><rect x="7" y="6" width="2" height="6" fill="#cc0000"/><rect x="4" y="12" width="3" height="1" fill="#222"/><rect x="9" y="12" width="3" height="1" fill="#222"/></svg>`,
-      // Star
       `<svg viewBox="0 0 16 16" width="36" height="36"><polygon points="8,1 10,6 15,6 11,9 13,14 8,11 3,14 5,9 1,6 6,6" fill="#ffe600"/></svg>`,
     ];
 
@@ -4326,27 +4245,12 @@
       }
     }
 
-    // ══════════════════════════════════════════
-    // ENHANCED SFX
-    // ══════════════════════════════════════════
-    // Extra SFX methods wired to game events
     function sfxPixelClick() {
       sfxTone(1200, 'square', 0.06, 0.04);
     }
-    function sfxJoin() {
-      sfxTone(500, 'square', 0.08, 0.05, 0);
-      sfxTone(700, 'square', 0.1, 0.07, 0.06);
-      sfxTone(900, 'square', 0.08, 0.05, 0.13);
-    }
 
-    // Override SFX.click for pixel feel
-    const _origClick = SFX.click;
     SFX.click = function () { sfxPixelClick(); };
 
-    // ══════════════════════════════════════════
-    // SCREEN TRANSITION SOUND
-    // ══════════════════════════════════════════
-    // Screen transition with pixel click sound
     const _origShowScreen = showScreen;
     showScreen = function (id) {
       sfxPixelClick();
@@ -4504,7 +4408,7 @@
     </div>
   </div>
 
-  <!-- ════ CARD REVEAL (chaque joueur voit sa carte sur son téléphone) ════ -->
+  <!-- ════ CARD REVEAL ════ -->
   <div class="screen" id="screen-ol-card">
     <div style="padding:16px 0 10px;text-align:center">
       <div style="font-family:var(--font-h);font-size:1.5rem;letter-spacing:2px;color:var(--p)">TON PERSONNAGE SECRET
@@ -4552,7 +4456,6 @@
 
     <!-- PHASE PAROLE -->
     <div id="ol-phase-talk">
-      <!-- Speaker card identique au mode offline -->
       <div class="current-speaker-card" id="ol-cs-card">
         <div class="cs-label">C'est au tour de</div>
         <div class="cs-name" id="ol-cs-name">-</div>
@@ -4563,7 +4466,6 @@
           </svg>
           <div class="cs-time" id="ol-cs-time">60</div>
         </div>
-        <!-- START visible seulement au joueur actif -->
         <div id="ol-cs-start-wrap">
           <button class="btn btn-primary" id="ol-btn-cs-start" onclick="olCsStart()">▶ START</button>
         </div>
@@ -4575,7 +4477,6 @@
       </div>
       <div class="speaking-list mt10" id="ol-speaking-list"></div>
 
-      <!-- Fin de tour : host décide de voter ou pas -->
       <div id="ol-end-of-round" style="display:none" class="mt12">
         <div class="divider"></div>
         <div style="text-align:center;margin-bottom:10px">
