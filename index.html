@@ -1,0 +1,4577 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>IMPOSTOR LEAGUE — Pop Culture</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Russo+One&family=Nunito:wght@400;700;900&display=swap"
+    rel="stylesheet">
+  <style>
+    /* ═══════════════ RESET & TOKENS ═══════════════ */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    :root {
+      --bg: #04040c;
+      --bg2: #07071a;
+      --bg3: #0d0d22;
+      --card: #0f0f28;
+      --card2: #181840;
+      --panel: #0a0a1f;
+      --r: #ff2255;
+      --b: #00eeff;
+      --y: #ffe600;
+      --g: #00ff88;
+      --p: #bf5fff;
+      --o: #ff8800;
+      --text: #eeeeff;
+      --text2: #6677aa;
+      --border: rgba(100, 120, 255, 0.12);
+      --r16: 16px;
+      --r10: 10px;
+      --tr: .18s cubic-bezier(.4, 0, .2, 1);
+      --font-pixel: 'Press Start 2P', monospace;
+      --font-h: 'Russo One', 'Impact', sans-serif;
+      --font-b: 'Nunito', 'Segoe UI', sans-serif;
+    }
+
+    html,
+    body {
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-b);
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column
+    }
+
+    ::-webkit-scrollbar {
+      width: 3px
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--r);
+      border-radius: 3px
+    }
+
+    /* ── SCANLINE + NOISE ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 0, 0, .06) 2px, rgba(0, 0, 0, .06) 4px);
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    }
+
+    /* ── PIXEL GRID ── */
+    .pixel-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(100, 120, 255, .04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(100, 120, 255, .04) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    /* ═══════════════ SCREENS ═══════════════ */
+    .screen {
+      display: none;
+      flex-direction: column;
+      min-height: 100dvh;
+      padding: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .screen.active {
+      display: flex;
+      animation: screenIn .25s cubic-bezier(.2, 1, .3, 1) both
+    }
+
+    @keyframes screenIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(.98)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    /* ═══════════════ BUTTONS ═══════════════ */
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 20px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-family: var(--font-b);
+      font-size: .95rem;
+      font-weight: 900;
+      letter-spacing: .5px;
+      transition: var(--tr);
+      min-height: 50px;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      image-rendering: pixelated;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(rgba(255, 255, 255, .1), transparent 60%);
+      pointer-events: none
+    }
+
+    .btn:active {
+      transform: scale(.95) translateY(2px)
+    }
+
+    .btn-primary {
+      background: var(--r);
+      color: #fff;
+      box-shadow: 0 4px 0 #aa0022, 0 6px 20px rgba(255, 34, 85, .4);
+      text-shadow: 1px 1px 0 rgba(0, 0, 0, .5);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 4px 0 #aa0022, 0 8px 32px rgba(255, 34, 85, .6)
+    }
+
+    .btn-primary:active {
+      box-shadow: 0 1px 0 #aa0022, 0 2px 10px rgba(255, 34, 85, .3)
+    }
+
+    .btn-secondary {
+      background: var(--card2);
+      color: var(--text);
+      border: 2px solid var(--border);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, .4)
+    }
+
+    .btn-success {
+      background: var(--b);
+      color: #000;
+      font-weight: 900;
+      box-shadow: 0 4px 0 #0088aa, 0 6px 20px rgba(0, 238, 255, .35)
+    }
+
+    .btn-danger {
+      background: #cc2211;
+      color: #fff;
+      box-shadow: 0 4px 0 #660000
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text2);
+      border: 2px solid var(--border)
+    }
+
+    .btn-ghost:hover {
+      border-color: rgba(100, 120, 255, .3);
+      color: var(--text)
+    }
+
+    .btn-sm {
+      padding: 8px 14px;
+      font-size: .8rem;
+      min-height: 36px
+    }
+
+    .btn:disabled {
+      opacity: .3;
+      cursor: not-allowed;
+      pointer-events: none
+    }
+
+    /* ─ Ripple on primary ─ */
+    @keyframes ripple {
+      0% {
+        box-shadow: 0 4px 0 #aa0022, 0 6px 20px rgba(255, 34, 85, .4), 0 0 0 0 rgba(255, 34, 85, .5)
+      }
+
+      70% {
+        box-shadow: 0 4px 0 #aa0022, 0 6px 20px rgba(255, 34, 85, .4), 0 0 0 16px rgba(255, 34, 85, 0)
+      }
+
+      100% {
+        box-shadow: 0 4px 0 #aa0022, 0 6px 20px rgba(255, 34, 85, .4), 0 0 0 0 rgba(255, 34, 85, 0)
+      }
+    }
+
+    .ripple {
+      animation: ripple 2s ease infinite
+    }
+
+    /* ═══════════════ CARDS ═══════════════ */
+    .card {
+      background: var(--card);
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      box-shadow: 0 4px 0 rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .04);
+      padding: 16px;
+    }
+
+    .card+.card {
+      margin-top: 10px
+    }
+
+    /* ═══════════════ INPUTS ═══════════════ */
+    input[type=text],
+    input[type=number] {
+      width: 100%;
+      padding: 12px 14px;
+      background: var(--bg3);
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: .95rem;
+      font-family: var(--font-b);
+      outline: none;
+      transition: var(--tr);
+    }
+
+    input:focus {
+      border-color: var(--b);
+      box-shadow: 0 0 0 3px rgba(0, 238, 255, .1)
+    }
+
+    label {
+      display: block;
+      font-size: .75rem;
+      color: var(--text2);
+      margin-bottom: 5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .8px
+    }
+
+    /* ═══════════════ MISC ═══════════════ */
+    .divider {
+      height: 2px;
+      border: none;
+      margin: 14px 0;
+      background: linear-gradient(90deg, transparent, var(--border), transparent)
+    }
+
+    .section-label {
+      font-size: .65rem;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: var(--b);
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-pixel);
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(0, 238, 255, .15)
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-size: .72rem;
+      font-weight: 900;
+      letter-spacing: .5px;
+      text-transform: uppercase
+    }
+
+    .badge-civil {
+      background: rgba(0, 255, 136, .12);
+      color: var(--g);
+      border: 1px solid rgba(0, 255, 136, .25)
+    }
+
+    .badge-undercover {
+      background: rgba(255, 34, 85, .12);
+      color: var(--r);
+      border: 1px solid rgba(255, 34, 85, .25)
+    }
+
+    .badge-mrwhite {
+      background: rgba(255, 255, 255, .06);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, .15)
+    }
+
+    .error-msg {
+      background: rgba(255, 34, 85, .1);
+      border: 1px solid rgba(255, 34, 85, .3);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: .82rem;
+      color: var(--r);
+      display: none;
+      margin-top: 8px
+    }
+
+    .error-msg.show {
+      display: block
+    }
+
+    .info-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 238, 255, .06);
+      border: 1px solid rgba(0, 238, 255, .15);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: .8rem;
+      color: var(--b)
+    }
+
+    /* ═══════════════ ★ HOME ═══════════════ */
+    #screen-home {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+      background: var(--bg)
+    }
+
+    .home-inner {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0
+    }
+
+    /* Pixel art logo SVG */
+    .home-logo-wrap {
+      position: relative;
+      margin-bottom: 8px
+    }
+
+    .home-logo-svg {
+      width: 320px;
+      max-width: 90vw;
+      height: auto;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 0 20px rgba(255, 34, 85, .6))
+    }
+
+    /* Scanline on logo */
+    .home-logo-wrap::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0, 0, 0, .15) 3px, rgba(0, 0, 0, .15) 4px);
+      mix-blend-mode: multiply;
+    }
+
+    .home-subtitle {
+      font-family: var(--font-pixel);
+      font-size: .55rem;
+      letter-spacing: 3px;
+      color: var(--b);
+      text-shadow: 0 0 10px var(--b);
+      margin-bottom: 16px;
+      animation: blinkCursor 1.2s step-end infinite;
+    }
+
+    @keyframes blinkCursor {
+      50% {
+        opacity: .4
+      }
+    }
+
+    .home-tags {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      margin: 0 0 20px
+    }
+
+    .home-tag {
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-size: .68rem;
+      font-weight: 900;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      border: 2px solid currentColor;
+      font-family: var(--font-pixel);
+      image-rendering: pixelated;
+    }
+
+    .home-tag.r {
+      color: var(--r);
+      background: rgba(255, 34, 85, .1)
+    }
+
+    .home-tag.b {
+      color: var(--b);
+      background: rgba(0, 238, 255, .1)
+    }
+
+    .home-tag.y {
+      color: var(--y);
+      background: rgba(255, 230, 0, .1)
+    }
+
+    .home-tag.g {
+      color: var(--g);
+      background: rgba(0, 255, 136, .1)
+    }
+
+    .home-tag.p {
+      color: var(--p);
+      background: rgba(191, 95, 255, .1)
+    }
+
+    /* Pixel speech bubble */
+    .speech-bubble {
+      position: relative;
+      background: var(--y);
+      color: #000;
+      padding: 8px 16px;
+      border-radius: 4px;
+      font-weight: 900;
+      font-size: .8rem;
+      width: fit-content;
+      margin: 0 auto 14px;
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, .5);
+      font-family: var(--font-pixel);
+      font-size: .5rem;
+      line-height: 1.6;
+    }
+
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 9px solid transparent;
+      border-top-color: var(--y);
+      border-bottom: 0;
+    }
+
+    .home-desc {
+      font-size: .85rem;
+      color: var(--text2);
+      line-height: 1.7;
+      max-width: 300px;
+      margin-bottom: 24px
+    }
+
+    .home-desc b {
+      color: var(--text)
+    }
+
+    .home-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%
+    }
+
+    /* Pixel characters floating in background */
+    .pixel-bg-chars {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden
+    }
+
+    .px-char {
+      position: absolute;
+      image-rendering: pixelated;
+      opacity: .12;
+      animation: floatChar linear infinite
+    }
+
+    @keyframes floatChar {
+      from {
+        transform: translateY(100vh) rotate(0deg)
+      }
+
+      to {
+        transform: translateY(-120px) rotate(360deg)
+      }
+    }
+
+    /* ═══════════════ SETUP ═══════════════ */
+    #screen-setup .scroll-area {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      flex: 1
+    }
+
+    .players-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px
+    }
+
+    .player-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg3);
+      border-radius: 6px;
+      border: 2px solid var(--border);
+      padding: 8px 12px;
+      transition: var(--tr);
+    }
+
+    .player-item:focus-within {
+      border-color: var(--b)
+    }
+
+    .player-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      background: var(--r);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .75rem;
+      font-weight: 900;
+      flex-shrink: 0;
+      box-shadow: 0 3px 0 #aa0022;
+      font-family: var(--font-pixel);
+    }
+
+    .player-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: .95rem;
+      font-family: var(--font-b);
+      font-weight: 700;
+      outline: none
+    }
+
+    .player-del {
+      background: none;
+      border: none;
+      color: var(--text2);
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 4px;
+      transition: var(--tr)
+    }
+
+    .player-del:active {
+      color: var(--r);
+      transform: scale(1.3)
+    }
+
+    .roles-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px
+    }
+
+    .role-box {
+      background: var(--bg3);
+      border-radius: 6px;
+      border: 2px solid var(--border);
+      padding: 12px
+    }
+
+    .role-box-label {
+      font-size: .7rem;
+      color: var(--text2);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      margin-bottom: 8px;
+      font-family: var(--font-pixel)
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px
+    }
+
+    .stepper-btn {
+      width: 34px;
+      height: 34px;
+      background: var(--card2);
+      border: 2px solid var(--border);
+      border-radius: 4px;
+      color: var(--text);
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--tr);
+      font-family: var(--font-b);
+      font-weight: 900;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, .4);
+    }
+
+    .stepper-btn:active {
+      box-shadow: 0 1px 0 rgba(0, 0, 0, .4);
+      transform: translateY(2px)
+    }
+
+    .role-val {
+      font-family: var(--font-pixel);
+      font-size: 1.8rem;
+      color: var(--text);
+      text-align: center
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg3);
+      border-radius: 6px;
+      border: 2px solid var(--border);
+      padding: 12px
+    }
+
+    .cat-group {
+      margin-bottom: 12px
+    }
+
+    .cat-group-header {
+      font-family: var(--font-h);
+      font-size: 1.2rem;
+      letter-spacing: 2px;
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px
+    }
+
+    .cat-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg3);
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      cursor: pointer;
+      transition: var(--tr);
+    }
+
+    .cat-item.selected {
+      border-color: var(--r);
+      background: rgba(255, 34, 85, .07)
+    }
+
+    .cat-item:active {
+      transform: scale(.96)
+    }
+
+    .cat-check {
+      width: 18px;
+      height: 18px;
+      border: 2px solid var(--border);
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: var(--tr)
+    }
+
+    .cat-item.selected .cat-check {
+      background: var(--r);
+      border-color: var(--r)
+    }
+
+    .cat-check-icon {
+      display: none;
+      color: #fff;
+      font-size: .65rem;
+      font-weight: 900
+    }
+
+    .cat-item.selected .cat-check-icon {
+      display: block
+    }
+
+    .cat-name {
+      font-size: .78rem;
+      font-weight: 700;
+      line-height: 1.2
+    }
+
+    /* ═══════════════ DISTRIBUTION ═══════════════ */
+    #screen-distribution {
+      align-items: stretch;
+      justify-content: flex-start;
+      background: radial-gradient(ellipse at top, #1a0030 0%, var(--bg) 60%)
+    }
+
+    .dist-header {
+      text-align: center;
+      padding: 16px 0 8px
+    }
+
+    .dist-round-pill {
+      display: inline-block;
+      background: rgba(255, 230, 0, .08);
+      border: 2px solid rgba(255, 230, 0, .25);
+      border-radius: 4px;
+      padding: 4px 14px;
+      font-size: .55rem;
+      font-weight: 900;
+      color: var(--y);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      font-family: var(--font-pixel);
+    }
+
+    .dist-progress {
+      display: flex;
+      gap: 4px;
+      justify-content: center;
+      margin-bottom: 14px
+    }
+
+    .dist-dot {
+      height: 6px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, .08);
+      transition: var(--tr);
+      flex: 1;
+      max-width: 22px
+    }
+
+    .dist-dot.done {
+      background: var(--g)
+    }
+
+    .dist-dot.current {
+      background: var(--y);
+      box-shadow: 0 0 8px var(--y)
+    }
+
+    .dist-card {
+      background: linear-gradient(160deg, #150a30, #080818);
+      border-radius: 12px;
+      border: 2px solid rgba(191, 95, 255, .2);
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 8px 0 rgba(0, 0, 0, .5), 0 12px 40px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .05);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dist-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0, 0, 0, .06) 3px, rgba(0, 0, 0, .06) 4px);
+      pointer-events: none
+    }
+
+    .dist-player-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--p), var(--r));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      font-family: var(--font-pixel);
+      box-shadow: 0 4px 0 rgba(0, 0, 0, .5), 0 0 20px rgba(191, 95, 255, .4);
+      border: 2px solid rgba(255, 255, 255, .15);
+      image-rendering: pixelated;
+    }
+
+    .dist-player-name {
+      font-family: var(--font-h);
+      font-size: 2.2rem;
+      letter-spacing: 3px;
+      color: #fff;
+      text-shadow: 0 0 20px rgba(191, 95, 255, .6)
+    }
+
+    .dist-instruction {
+      font-size: .78rem;
+      color: var(--text2);
+      text-align: center;
+      line-height: 1.6;
+      max-width: 240px
+    }
+
+    .secret-card {
+      width: 100%;
+      background: rgba(0, 0, 0, .5);
+      border-radius: 8px;
+      border: 2px solid rgba(255, 255, 255, .08);
+      padding: 20px;
+      text-align: center;
+      transition: var(--tr);
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .secret-card.blurred::after {
+      content: '👆 APPUIE POUR RÉVÉLER';
+      position: absolute;
+      inset: 0;
+      background: #000;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, .3);
+      font-size: .5rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      font-family: var(--font-pixel);
+      line-height: 1.6;
+    }
+
+    .secret-card.blurred .secret-role-tag,
+    .secret-card.blurred .secret-character,
+    .secret-card.blurred .reveal-tap-hint {
+      visibility: hidden
+    }
+
+    .secret-role-tag {
+      font-size: .55rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--text2);
+      font-weight: 700;
+      margin-bottom: 8px;
+      font-family: var(--font-pixel)
+    }
+
+    .secret-character {
+      font-family: var(--font-h);
+      font-size: 2.4rem;
+      letter-spacing: 2px;
+      color: var(--y);
+      text-shadow: 0 0 16px rgba(255, 230, 0, .6);
+      line-height: 1.1;
+    }
+
+    .secret-character.mrwhite {
+      font-size: 1rem;
+      color: rgba(255, 255, 255, .5);
+      text-shadow: none;
+      font-family: var(--font-pixel);
+      line-height: 1.8
+    }
+
+    .reveal-tap-hint {
+      margin-top: 8px;
+      font-size: .65rem;
+      color: rgba(255, 255, 255, .3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px
+    }
+
+    .reveal-actions {
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      gap: 8px
+    }
+
+    /* ═══════════════ GAME ═══════════════ */
+    .game-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 0 10px
+    }
+
+    .game-round-badge {
+      background: var(--r);
+      border-radius: 6px;
+      padding: 5px 14px;
+      font-family: var(--font-pixel);
+      font-size: .7rem;
+      letter-spacing: 1px;
+      box-shadow: 0 4px 0 #aa0022, 0 0 20px rgba(255, 34, 85, .4);
+    }
+
+    .game-alive-count {
+      font-size: .72rem;
+      color: var(--text2);
+      font-weight: 700;
+      background: var(--bg3);
+      border-radius: 4px;
+      padding: 5px 10px;
+      border: 2px solid var(--border);
+      font-family: var(--font-pixel)
+    }
+
+    /* Current speaker card */
+    .current-speaker-card {
+      background: linear-gradient(160deg, #150a30, #08080f);
+      border-radius: 12px;
+      border: 2px solid rgba(191, 95, 255, .25);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, .5), 0 0 30px rgba(191, 95, 255, .1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .current-speaker-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0, 0, 0, .05) 3px, rgba(0, 0, 0, .05) 4px);
+      pointer-events: none
+    }
+
+    .cs-label {
+      font-size: .5rem;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: var(--text2);
+      font-weight: 700;
+      font-family: var(--font-pixel)
+    }
+
+    .cs-name {
+      font-family: var(--font-h);
+      font-size: 2.4rem;
+      letter-spacing: 3px;
+      color: #fff;
+      text-shadow: 0 0 20px rgba(191, 95, 255, .5);
+      text-align: center;
+      line-height: 1.1
+    }
+
+    .cs-chrono-wrap {
+      position: relative;
+      width: 88px;
+      height: 88px;
+      display: flex;
+      align-items: center;
+      justify-content: center
+    }
+
+    .cs-ring {
+      position: absolute;
+      inset: 0;
+      transform: rotate(-90deg)
+    }
+
+    .cs-ring-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, .07);
+      stroke-width: 7
+    }
+
+    .cs-ring-bar {
+      fill: none;
+      stroke: var(--b);
+      stroke-width: 7;
+      stroke-linecap: round;
+      stroke-dasharray: 213.6;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset .6s linear, stroke .3s
+    }
+
+    .cs-ring-bar.warn {
+      stroke: var(--y)
+    }
+
+    .cs-ring-bar.danger {
+      stroke: var(--r);
+      filter: drop-shadow(0 0 4px var(--r))
+    }
+
+    .cs-time {
+      font-family: var(--font-pixel);
+      font-size: 1.6rem;
+      color: #fff;
+      position: relative;
+      z-index: 1;
+      letter-spacing: 2px
+    }
+
+    .cs-time.warn {
+      color: var(--y)
+    }
+
+    .cs-time.danger {
+      color: var(--r)
+    }
+
+    .cs-progress {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%
+    }
+
+    .cs-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      border: 2px solid rgba(255, 255, 255, .15);
+      transition: .2s;
+      image-rendering: pixelated
+    }
+
+    .cs-dot.done {
+      background: var(--g);
+      border-color: var(--g);
+      box-shadow: 0 0 5px var(--g)
+    }
+
+    .cs-dot.current {
+      background: var(--y);
+      border-color: var(--y);
+      box-shadow: 0 0 8px var(--y)
+    }
+
+    #cs-start-wrap .btn,
+    #cs-pass-wrap .btn {
+      width: 220px
+    }
+
+    #end-of-round-wrap {
+      animation: screenIn .3s ease both
+    }
+
+    /* Speaking list */
+    .speaking-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px
+    }
+
+    .speaking-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border-radius: 6px;
+      border: 2px solid var(--border);
+      padding: 10px 12px;
+      transition: var(--tr);
+    }
+
+    .speaking-item.s-current {
+      border-color: var(--y);
+      background: rgba(255, 230, 0, .05);
+      box-shadow: 0 0 12px rgba(255, 230, 0, .1)
+    }
+
+    .speaking-item.s-done {
+      opacity: .4
+    }
+
+    .speaking-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      background: var(--bg3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .6rem;
+      font-weight: 900;
+      flex-shrink: 0;
+      border: 2px solid var(--border);
+      font-family: var(--font-pixel);
+    }
+
+    .speaking-item.s-current .speaking-num {
+      background: var(--y);
+      color: #000;
+      border-color: var(--y);
+      box-shadow: 0 0 8px rgba(255, 230, 0, .5)
+    }
+
+    .speaking-item.s-done .speaking-num {
+      background: var(--g);
+      color: #000;
+      border-color: var(--g)
+    }
+
+    .speaking-name {
+      flex: 1;
+      font-weight: 900;
+      font-size: .92rem
+    }
+
+    .speaking-tag {
+      font-size: .65rem;
+      color: var(--text2)
+    }
+
+    .speaking-item.s-current .speaking-tag {
+      color: var(--y)
+    }
+
+    /* ═══════════════ VOTE ═══════════════ */
+    .vote-header {
+      text-align: center;
+      padding: 8px 0 14px
+    }
+
+    .vote-title {
+      font-family: var(--font-pixel);
+      font-size: 1.4rem;
+      letter-spacing: 2px;
+      background: linear-gradient(135deg, var(--r), var(--p));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .vote-subtitle {
+      font-size: .72rem;
+      color: var(--text2);
+      margin-top: 4px
+    }
+
+    .vote-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px
+    }
+
+    .vote-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border-radius: 6px;
+      border: 2px solid var(--border);
+      padding: 13px 15px;
+      cursor: pointer;
+      transition: var(--tr);
+    }
+
+    .vote-item:active {
+      transform: scale(.97)
+    }
+
+    .vote-item.selected {
+      border-color: var(--r);
+      background: rgba(255, 34, 85, .08);
+      box-shadow: 0 0 0 3px rgba(255, 34, 85, .15), 0 4px 0 #aa0022;
+    }
+
+    .vote-name {
+      font-weight: 900;
+      font-size: .95rem
+    }
+
+    .vote-circle {
+      width: 24px;
+      height: 24px;
+      border: 2px solid var(--border);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--tr);
+      font-size: .75rem;
+    }
+
+    .vote-item.selected .vote-circle {
+      background: var(--r);
+      border-color: var(--r);
+      color: #fff;
+      box-shadow: 0 2px 0 #aa0022
+    }
+
+    /* ═══════════════ ELIMINATION ═══════════════ */
+    #screen-elimination {
+      align-items: stretch;
+      justify-content: flex-start
+    }
+
+    .elim-splash {
+      border-radius: 10px;
+      padding: 28px 18px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .elim-splash::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0, 0, 0, .1) 3px, rgba(0, 0, 0, .1) 4px);
+      pointer-events: none
+    }
+
+    .elim-splash.civil {
+      background: linear-gradient(160deg, rgba(0, 255, 136, .1), rgba(0, 200, 100, .04));
+      border: 2px solid rgba(0, 255, 136, .25)
+    }
+
+    .elim-splash.undercover {
+      background: linear-gradient(160deg, rgba(255, 34, 85, .12), rgba(180, 0, 50, .04));
+      border: 2px solid rgba(255, 34, 85, .3)
+    }
+
+    .elim-splash.mrwhite {
+      background: linear-gradient(160deg, rgba(255, 255, 255, .06), rgba(200, 200, 255, .02));
+      border: 2px solid rgba(255, 255, 255, .15)
+    }
+
+    .elim-big-emoji {
+      font-size: 3rem;
+      margin-bottom: 8px;
+      display: block;
+      filter: drop-shadow(0 0 10px currentColor)
+    }
+
+    .elim-was {
+      font-size: .55rem;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: var(--text2);
+      font-weight: 700;
+      font-family: var(--font-pixel)
+    }
+
+    .elim-player-name {
+      font-family: var(--font-h);
+      font-size: 2.8rem;
+      letter-spacing: 3px;
+      margin: 4px 0;
+      line-height: 1
+    }
+
+    .elim-splash.civil .elim-player-name {
+      color: var(--g);
+      text-shadow: 0 0 20px rgba(0, 255, 136, .5)
+    }
+
+    .elim-splash.undercover .elim-player-name {
+      color: var(--r);
+      text-shadow: 0 0 20px rgba(255, 34, 85, .5)
+    }
+
+    .elim-splash.mrwhite .elim-player-name {
+      color: #fff;
+      text-shadow: 0 0 20px rgba(255, 255, 255, .4)
+    }
+
+    .elim-role-label {
+      font-family: var(--font-pixel);
+      font-size: .8rem;
+      letter-spacing: 1px;
+      margin: 6px 0
+    }
+
+    .elim-splash.civil .elim-role-label {
+      color: var(--g)
+    }
+
+    .elim-splash.undercover .elim-role-label {
+      color: var(--r)
+    }
+
+    .elim-splash.mrwhite .elim-role-label {
+      color: #ccc
+    }
+
+    .elim-word-reveal {
+      font-size: .85rem;
+      color: var(--text2);
+      margin-top: 4px
+    }
+
+    .elim-word-reveal span {
+      color: var(--y);
+      font-weight: 900
+    }
+
+    /* ═══════════════ MR WHITE ═══════════════ */
+    .mrw-card {
+      background: linear-gradient(160deg, rgba(255, 255, 255, .05), rgba(191, 95, 255, .04));
+      border: 2px solid rgba(255, 255, 255, .1);
+      border-radius: 10px;
+      padding: 24px 18px;
+      text-align: center;
+    }
+
+    .mrw-name {
+      font-family: var(--font-h);
+      font-size: 2.2rem;
+      letter-spacing: 3px;
+      color: #fff;
+      margin: 10px 0
+    }
+
+    /* ═══════════════ VICTORY ═══════════════ */
+    #screen-victory {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: radial-gradient(ellipse at center, #1a0800 0%, var(--bg) 70%);
+    }
+
+    .victory-inner {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      align-items: center
+    }
+
+    .victory-stamp {
+      font-size: 4.5rem;
+      margin-bottom: 4px;
+      animation: stampIn .5s cubic-bezier(.2, 1.5, .5, 1) both;
+      filter: drop-shadow(0 0 20px var(--y))
+    }
+
+    @keyframes stampIn {
+      from {
+        opacity: 0;
+        transform: scale(2.5) rotate(-10deg)
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1) rotate(0deg)
+      }
+    }
+
+    .victory-title {
+      font-family: var(--font-pixel);
+      font-size: 1.1rem;
+      letter-spacing: 2px;
+      line-height: 1.4;
+      margin-bottom: 8px
+    }
+
+    .victory-title.civil {
+      color: var(--g);
+      text-shadow: 0 0 24px rgba(0, 255, 136, .6)
+    }
+
+    .victory-title.undercover {
+      color: var(--r);
+      text-shadow: 0 0 24px rgba(255, 34, 85, .6)
+    }
+
+    .victory-title.mrwhite {
+      color: #fff;
+      text-shadow: 0 0 24px rgba(255, 255, 255, .5)
+    }
+
+    .victory-sub {
+      color: var(--text2);
+      font-size: .82rem;
+      max-width: 260px;
+      line-height: 1.6;
+      margin-bottom: 18px
+    }
+
+    .recap-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 18px
+    }
+
+    .recap-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border-radius: 6px;
+      border: 2px solid var(--border);
+      padding: 10px 13px;
+      text-align: left
+    }
+
+    .recap-name {
+      font-weight: 900;
+      font-size: .9rem
+    }
+
+    .recap-word {
+      font-size: .72rem;
+      color: var(--text2);
+      margin-top: 1px
+    }
+
+    /* ═══════════════ TOAST ═══════════════ */
+    #toast-container {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+      width: calc(100% - 24px);
+      max-width: 340px
+    }
+
+    .toast {
+      background: var(--card2);
+      border-radius: 6px;
+      border-left: 4px solid var(--r);
+      padding: 10px 13px;
+      font-size: .82rem;
+      font-weight: 700;
+      color: var(--text);
+      box-shadow: 0 4px 0 rgba(0, 0, 0, .5), 0 8px 20px rgba(0, 0, 0, .4);
+      animation: toastSlide .2s cubic-bezier(.2, 1, .3, 1);
+      font-family: var(--font-pixel);
+      font-size: .55rem;
+      line-height: 1.6;
+    }
+
+    .toast.success {
+      border-color: var(--g)
+    }
+
+    .toast.warning {
+      border-color: var(--y)
+    }
+
+    @keyframes toastSlide {
+      from {
+        opacity: 0;
+        transform: translateY(-12px) scale(.95)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    /* ═══════════════ MODAL ═══════════════ */
+    #modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .8);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      backdrop-filter: blur(6px)
+    }
+
+    #modal-overlay.active {
+      display: flex
+    }
+
+    .modal-box {
+      background: var(--card);
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      box-shadow: 0 8px 0 rgba(0, 0, 0, .6), 0 0 40px rgba(191, 95, 255, .1);
+      padding: 22px;
+      width: 100%;
+      max-width: 380px;
+      animation: screenIn .2s ease;
+    }
+
+    .modal-title {
+      font-family: var(--font-pixel);
+      font-size: .8rem;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+      line-height: 1.6;
+      color: var(--y)
+    }
+
+    .modal-btns {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px
+    }
+
+    /* ═══════════════ CONFETTI ═══════════════ */
+    .confetti-p {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9998;
+      border-radius: 2px;
+      animation: cFall linear forwards
+    }
+
+    @keyframes cFall {
+      0% {
+        transform: translateY(-5vh) rotate(0deg);
+        opacity: 1
+      }
+
+      100% {
+        transform: translateY(110vh) rotate(720deg);
+        opacity: 0
+      }
+    }
+
+    /* ═══════════════ ONLINE CSS ═══════════════ */
+    #screen-mode {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: var(--bg)
+    }
+
+    .mode-wrap {
+      width: 100%;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px
+    }
+
+    .mode-title {
+      font-family: var(--font-pixel);
+      font-size: .9rem;
+      letter-spacing: 2px;
+      margin-bottom: 4px;
+      color: var(--y);
+      line-height: 1.6
+    }
+
+    .mode-card {
+      background: var(--card);
+      border-radius: 8px;
+      padding: 20px 16px;
+      width: 100%;
+      cursor: pointer;
+      transition: var(--tr);
+      border: 2px solid var(--border);
+      text-align: left;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, .5);
+    }
+
+    .mode-card:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, .5)
+    }
+
+    .mode-card.mc-off {
+      border-color: rgba(255, 34, 85, .3)
+    }
+
+    .mode-card.mc-on {
+      border-color: rgba(0, 238, 255, .3)
+    }
+
+    .mode-card-icon {
+      font-size: 1.8rem;
+      margin-bottom: 6px;
+      display: block
+    }
+
+    .mode-card-name {
+      font-family: var(--font-pixel);
+      font-size: .7rem;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+      line-height: 1.6
+    }
+
+    .mc-off .mode-card-name {
+      color: var(--r)
+    }
+
+    .mc-on .mode-card-name {
+      color: var(--b)
+    }
+
+    .mode-card-desc {
+      font-size: .78rem;
+      color: var(--text2);
+      line-height: 1.6
+    }
+
+    .mode-new-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--b);
+      color: #000;
+      font-size: .5rem;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 3px;
+      letter-spacing: .5px;
+      font-family: var(--font-pixel)
+    }
+
+    #screen-ol-host {
+      align-items: stretch
+    }
+
+    .room-code-box {
+      background: var(--bg3);
+      border: 2px dashed rgba(0, 238, 255, .3);
+      border-radius: 8px;
+      padding: 18px;
+      text-align: center;
+      margin: 8px 0
+    }
+
+    .room-code-big {
+      font-family: var(--font-pixel);
+      font-size: 2.8rem;
+      letter-spacing: 8px;
+      color: var(--b);
+      text-shadow: 0 0 20px rgba(0, 238, 255, .5)
+    }
+
+    .ol-player-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg3);
+      border-radius: 6px;
+      border: 2px solid var(--border);
+      padding: 9px 12px;
+      margin-bottom: 6px
+    }
+
+    .ol-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      flex-shrink: 0
+    }
+
+    .ol-dot.green {
+      background: var(--g);
+      box-shadow: 0 0 6px var(--g)
+    }
+
+    .ol-dot.gray {
+      background: var(--text2)
+    }
+
+    .ol-dot.pulse {
+      animation: olPulse 1s step-end infinite
+    }
+
+    @keyframes olPulse {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: .2
+      }
+    }
+
+    .sync-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg3);
+      border-radius: 6px;
+      padding: 6px 11px;
+      font-size: .6rem;
+      color: var(--text2);
+      border: 2px solid var(--border);
+      margin-bottom: 9px;
+      font-family: var(--font-pixel)
+    }
+
+    #screen-ol-join {
+      align-items: stretch
+    }
+
+    .code-input {
+      font-family: var(--font-pixel);
+      font-size: 1.6rem;
+      letter-spacing: 6px;
+      text-align: center;
+      text-transform: uppercase
+    }
+
+    #screen-ol-wait {
+      align-items: center;
+      justify-content: center;
+      text-align: center
+    }
+
+    .wait-bounce {
+      font-size: 2.5rem;
+      animation: wb .8s ease-in-out infinite alternate
+    }
+
+    @keyframes wb {
+      from {
+        transform: translateY(0) scale(1)
+      }
+
+      to {
+        transform: translateY(-12px) scale(1.1)
+      }
+    }
+
+    #screen-ol-card {
+      align-items: center;
+      justify-content: center
+    }
+
+    #screen-ol-game {
+      align-items: stretch
+    }
+
+    .phase-bar {
+      background: rgba(255, 230, 0, .06);
+      border: 2px solid rgba(255, 230, 0, .18);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: .55rem;
+      color: var(--y);
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 9px;
+      font-family: var(--font-pixel);
+      line-height: 1.6
+    }
+
+    .vote-sent-msg {
+      background: rgba(0, 255, 136, .07);
+      border: 2px solid rgba(0, 255, 136, .2);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: .72rem;
+      color: var(--g);
+      text-align: center;
+      display: none;
+      margin-top: 8px
+    }
+
+    .vote-sent-msg.show {
+      display: block
+    }
+
+    .tally-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg3);
+      border-radius: 5px;
+      padding: 8px 12px;
+      margin-bottom: 5px;
+      border: 2px solid var(--border)
+    }
+
+    .tally-row.top {
+      border-color: var(--r);
+      background: rgba(255, 34, 85, .07)
+    }
+
+    .tally-bar-wrap {
+      flex: 1;
+      margin: 0 10px;
+      height: 6px;
+      background: rgba(255, 255, 255, .07);
+      border-radius: 2px;
+      overflow: hidden
+    }
+
+    .tally-bar {
+      height: 100%;
+      background: var(--r);
+      border-radius: 2px;
+      transition: .4s
+    }
+
+    /* ═══════════════ UTILS ═══════════════ */
+    .spacer {
+      flex: 1
+    }
+
+    .mt8 {
+      margin-top: 8px
+    }
+
+    .mt10 {
+      margin-top: 10px
+    }
+
+    .mt12 {
+      margin-top: 12px
+    }
+
+    .mt16 {
+      margin-top: 16px
+    }
+
+    .mt20 {
+      margin-top: 20px
+    }
+
+    .mb8 {
+      margin-bottom: 8px
+    }
+
+    .mb12 {
+      margin-bottom: 12px
+    }
+
+    .flex-col {
+      display: flex;
+      flex-direction: column;
+      gap: 9px
+    }
+
+    .text-center {
+      text-align: center
+    }
+
+    .add-player-row {
+      margin-top: 6px
+    }
+
+    .highlight {
+      color: var(--y);
+      font-weight: 900
+    }
+
+    .safe-bottom {
+      padding-bottom: max(12px, env(safe-area-inset-bottom))
+    }
+
+    /* ── FOOTER COPYRIGHT ── */
+    .footer-copy {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 500;
+      text-align: center;
+      padding: 4px 0 max(6px, env(safe-area-inset-bottom));
+      font-family: var(--font-pixel);
+      font-size: .38rem;
+      color: rgba(100, 120, 255, .25);
+      letter-spacing: 1.5px;
+      pointer-events: none;
+      background: linear-gradient(transparent, rgba(4, 4, 12, .6));
+    }
+  </style>
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+</head>
+
+<body>
+  <div class="pixel-grid"></div>
+  <div id="toast-container"></div>
+
+  <!-- MODAL -->
+  <div id="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-title" id="modal-title"></div>
+      <div id="modal-body"></div>
+      <div class="modal-btns" id="modal-btns"></div>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <div class="screen active" id="screen-home">
+    <div class="pixel-bg-chars" id="pixel-bg-chars"></div>
+    <div class="home-inner">
+
+      <!-- LOGO pixel art SVG -->
+      <div class="home-logo-wrap">
+        <svg class="home-logo-svg" viewBox="0 0 320 110" xmlns="http://www.w3.org/2000/svg"
+          style="image-rendering:pixelated">
+          <defs>
+            <linearGradient id="lg1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ff2255" />
+              <stop offset="40%" stop-color="#ff8800" />
+              <stop offset="100%" stop-color="#ffe600" />
+            </linearGradient>
+            <linearGradient id="lg2" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#bf5fff" />
+              <stop offset="100%" stop-color="#00eeff" />
+            </linearGradient>
+            <filter id="glow">
+              <feGaussianBlur stdDeviation="3" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          <!-- Shadow -->
+          <text x="163" y="58" text-anchor="middle" font-family="'Russo One',Impact,sans-serif" font-size="52"
+            fill="rgba(0,0,0,.6)" letter-spacing="4">IMPOSTOR</text>
+          <text x="163" y="105" text-anchor="middle" font-family="'Press Start 2P',monospace" font-size="22"
+            fill="rgba(0,0,0,.6)" letter-spacing="2">LEAGUE</text>
+          <!-- Main text -->
+          <text x="160" y="55" text-anchor="middle" font-family="'Russo One',Impact,sans-serif" font-size="52"
+            fill="url(#lg1)" letter-spacing="4" filter="url(#glow)">IMPOSTOR</text>
+          <text x="160" y="102" text-anchor="middle" font-family="'Press Start 2P',monospace" font-size="22"
+            fill="url(#lg2)" letter-spacing="2" filter="url(#glow)">LEAGUE</text>
+          <!-- Pixel decoration dots -->
+          <rect x="8" y="42" width="6" height="6" fill="#ff2255" opacity=".8" />
+          <rect x="16" y="42" width="6" height="6" fill="#ff2255" opacity=".4" />
+          <rect x="298" y="42" width="6" height="6" fill="#ffe600" opacity=".8" />
+          <rect x="306" y="42" width="6" height="6" fill="#ffe600" opacity=".4" />
+          <!-- Underline pixel -->
+          <rect x="60" y="108" width="200" height="3" fill="url(#lg1)" opacity=".6" />
+        </svg>
+      </div>
+
+      <div class="home-subtitle">— POP CULTURE EDITION —</div>
+
+      <div class="home-tags">
+        <span class="home-tag r">⚔️ Animé</span>
+        <span class="home-tag b">🎬 Films</span>
+        <span class="home-tag y">📺 Séries</span>
+        <span class="home-tag g">🦸 Super-héros</span>
+        <span class="home-tag p">🌌 Sci-Fi</span>
+      </div>
+
+      <div class="speech-bubble">👾 QUI EST L'IMPOSTEUR ?</div>
+
+      <div class="home-desc">
+        Chaque joueur reçoit un personnage secret. Décrivez <b>sans nommer</b>.
+        Débusquez les <b style="color:var(--r)">Imposteurs</b> avant qu'ils ne vous éliminent !
+      </div>
+
+      <div class="home-btns safe-bottom">
+        <button class="btn btn-primary ripple" onclick="showScreen('screen-mode');SFX.click()"
+          style="font-size:1rem;font-family:var(--font-pixel);font-size:.7rem;letter-spacing:1px;padding:18px">▶
+          JOUER</button>
+        <button class="btn btn-ghost" onclick="showRules();SFX.click()"
+          style="font-family:var(--font-pixel);font-size:.55rem;letter-spacing:1px">📖 RÈGLES</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETUP -->
+  <div class="screen" id="screen-setup">
+    <div style="padding:12px 0 6px;display:flex;align-items:center;gap:10px">
+      <button class="btn btn-ghost btn-sm" style="width:auto" onclick="showScreen('screen-home')">←</button>
+      <div style="font-family:var(--font-h);font-size:1.8rem;letter-spacing:2px">CONFIGURATION</div>
+    </div>
+    <div class="scroll-area">
+      <div class="section-label mt12">👥 joueurs</div>
+      <div class="players-list" id="players-list"></div>
+      <div class="add-player-row">
+        <button class="btn btn-ghost btn-sm" onclick="addPlayer()" id="btn-add-player">＋ Ajouter un joueur</button>
+      </div>
+      <div class="divider"></div>
+      <div class="section-label">🎭 rôles spéciaux</div>
+      <div class="roles-grid">
+        <div class="role-box">
+          <div class="role-box-label">🔴 Undercover</div>
+          <div class="stepper">
+            <button class="stepper-btn" onclick="changeRole('undercover',-1)">−</button>
+            <div class="role-val" id="val-undercover">1</div>
+            <button class="stepper-btn" onclick="changeRole('undercover',1)">+</button>
+          </div>
+        </div>
+        <div class="role-box">
+          <div class="role-box-label">⬜ Mr White</div>
+          <div class="stepper">
+            <button class="stepper-btn" onclick="changeRole('mrwhite',-1)">−</button>
+            <div class="role-val" id="val-mrwhite">0</div>
+            <button class="stepper-btn" onclick="changeRole('mrwhite',1)">+</button>
+          </div>
+        </div>
+      </div>
+      <div id="roles-error" class="error-msg">❌ Trop de rôles spéciaux pour ce nombre de joueurs.</div>
+      <div class="info-row mt8"><span>ℹ️</span><span id="roles-info">1 undercover · 0 mr white</span></div>
+      <div class="divider"></div>
+      <div class="section-label">📚 catégories</div>
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <button class="btn btn-ghost btn-sm" style="flex:1" onclick="selectAllCats()">Tout ✓</button>
+        <button class="btn btn-ghost btn-sm" style="flex:1" onclick="selectNoCats()">Rien ✕</button>
+      </div>
+      <div id="categories-container"></div>
+      <div id="cats-error" class="error-msg">❌ Sélectionnez au moins une catégorie.</div>
+      <div class="divider"></div>
+      <div class="flex-col safe-bottom">
+        <button class="btn btn-primary" onclick="startGame()">🚀 LANCER LA PARTIE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DISTRIBUTION -->
+  <div class="screen" id="screen-distribution">
+    <div class="dist-header">
+      <div class="dist-round-pill" id="dist-round-pill">DISTRIBUTION DES RÔLES</div>
+      <div class="dist-progress" id="dist-progress"></div>
+    </div>
+    <div class="dist-card">
+      <div class="dist-player-avatar" id="dist-avatar">?</div>
+      <div class="dist-player-name" id="dist-player-name">Joueur</div>
+      <div class="dist-instruction">Passe l'écran à ce joueur, seul. Ne montre pas aux autres !</div>
+      <div class="secret-card blurred" id="secret-card" onclick="doReveal()">
+        <div class="secret-role-tag" id="secret-role-tag">🎭 TON PERSONNAGE</div>
+        <div class="secret-character" id="secret-character">???</div>
+        <div class="reveal-tap-hint">👆 Appuie pour révéler</div>
+      </div>
+      <div class="reveal-actions" id="reveal-actions">
+        <div style="font-size:.78rem;color:var(--text2);text-align:center">✅ Mémorise bien ton personnage, puis cache
+          l'écran !</div>
+        <button class="btn btn-success" onclick="nextDist()">Cacher &amp; Passer →</button>
+      </div>
+      <div id="reveal-btn-wrap">
+        <button class="btn btn-secondary" onclick="doReveal()" id="btn-reveal-main">👁 Voir mon personnage</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME — TOUR DE PAROLE avec chrono -->
+  <div class="screen" id="screen-game">
+    <div class="game-topbar">
+      <div class="game-round-badge" id="game-round-badge">TOUR 1</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn btn-ghost btn-sm" style="width:auto;padding:6px;font-size:1.2rem" onclick="startGame()"
+          title="Relancer avec les mêmes joueurs">🔄</button>
+        <div class="game-alive-count" id="game-alive-count">— joueurs</div>
+        <button class="btn btn-danger btn-sm" style="width:auto;padding:6px 12px" onclick="confirmEnd()">⏹</button>
+      </div>
+    </div>
+    <div class="divider" style="margin:0 0 10px"></div>
+
+    <!-- Joueur actuel + chrono -->
+    <div class="current-speaker-card" id="current-speaker-card">
+      <div class="cs-label">C'est au tour de</div>
+      <div class="cs-name" id="cs-name">-</div>
+      <div class="cs-chrono-wrap">
+        <svg class="cs-ring" viewBox="0 0 80 80">
+          <circle class="cs-ring-bg" cx="40" cy="40" r="34" />
+          <circle class="cs-ring-bar" id="cs-ring-bar" cx="40" cy="40" r="34" />
+        </svg>
+        <div class="cs-time" id="cs-time">60</div>
+      </div>
+      <div id="cs-start-wrap">
+        <button class="btn btn-primary" id="btn-cs-start" onclick="csStart()">▶ START</button>
+      </div>
+      <div id="cs-pass-wrap" style="display:none">
+        <button class="btn btn-success" onclick="csPass()">✅ J'ai parlé — PASS →</button>
+      </div>
+      <div class="cs-progress" id="cs-progress"></div>
+    </div>
+
+    <!-- Liste des joueurs du tour -->
+    <div class="speaking-list mt10" id="speaking-list"></div>
+    <div class="spacer"></div>
+
+    <!-- Fin de tour : voter ou pas ? -->
+    <div id="end-of-round-wrap" style="display:none">
+      <div class="divider"></div>
+      <div style="text-align:center;margin-bottom:12px">
+        <div style="font-family:var(--font-h);font-size:1.6rem;letter-spacing:2px;color:var(--y)">FIN DU TOUR !</div>
+        <div style="font-size:.82rem;color:var(--text2);margin-top:4px">Vous voulez voter pour éliminer quelqu'un ?
+        </div>
+      </div>
+      <div class="flex-col safe-bottom">
+        <button class="btn btn-primary" onclick="goToVote()">🗳️ OUI — VOTER</button>
+        <button class="btn btn-ghost" onclick="skipVote()">⏭ NON — Rejouer un tour</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VOTE -->
+  <div class="screen" id="screen-vote">
+    <div class="vote-header">
+      <div class="vote-title" id="vote-title-label">VOTE</div>
+      <div class="vote-subtitle" id="vote-subtitle">Tour 1 · Éliminez le plus suspect</div>
+    </div>
+    <div class="divider" style="margin-top:0"></div>
+    <div style="font-size:.82rem;color:var(--text2);margin-bottom:10px;text-align:center">
+      Appuyez sur le nom du joueur que vous pensez être l'imposteur
+    </div>
+    <div class="vote-list" id="vote-list"></div>
+    <div id="vote-error" class="error-msg">❌ Sélectionnez un joueur.</div>
+    <div class="spacer"></div>
+    <div class="flex-col safe-bottom mt12">
+      <button class="btn btn-primary" onclick="confirmVote()">⚡ ÉLIMINER CE JOUEUR</button>
+      <button class="btn btn-ghost" onclick="backToGame()">← Retour</button>
+    </div>
+  </div>
+
+  <!-- ELIMINATION -->
+  <div class="screen" id="screen-elimination">
+    <div style="padding:12px 0 10px;font-family:var(--font-h);font-size:1.8rem;letter-spacing:2px">ÉLIMINÉ !</div>
+    <div class="divider" style="margin-top:0"></div>
+    <div class="elim-splash" id="elim-splash">
+      <span class="elim-big-emoji" id="elim-emoji">💀</span>
+      <div class="elim-was">Le joueur éliminé est</div>
+      <div class="elim-player-name" id="elim-name">?</div>
+      <div class="elim-role-label" id="elim-role">?</div>
+      <div class="elim-word-reveal" id="elim-word"></div>
+    </div>
+    <div class="info-row" id="elim-info"></div>
+    <div class="spacer"></div>
+    <div class="flex-col safe-bottom mt12">
+      <button class="btn btn-primary" id="btn-elim-continue">Continuer →</button>
+    </div>
+  </div>
+
+  <!-- MR WHITE GUESS -->
+  <div class="screen" id="screen-mrwhite">
+    <div style="padding:12px 0 10px;font-family:var(--font-h);font-size:1.8rem;letter-spacing:2px">CHANCE FINALE</div>
+    <div class="divider" style="margin-top:0"></div>
+    <div class="mrw-card">
+      <div style="font-size:3rem">🤍</div>
+      <div class="mrw-name" id="mrw-player-name">?</div>
+      <div style="font-size:.88rem;color:var(--text2);line-height:1.7;margin-top:8px">
+        Mr White a été éliminé !<br>Devine le personnage des civils pour gagner.
+      </div>
+      <div class="mt16">
+        <label>Ton estimation :</label>
+        <input type="text" id="mrw-input" placeholder="Nom du personnage..." maxlength="60">
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <div class="flex-col safe-bottom mt12">
+      <button class="btn btn-primary" onclick="checkMrWhite()">🎯 VALIDER</button>
+    </div>
+  </div>
+
+  <!-- VICTORY -->
+  <div class="screen" id="screen-victory">
+    <div class="victory-inner">
+      <div class="victory-stamp" id="v-emoji">🏆</div>
+      <div class="victory-title" id="v-title">VICTOIRE !</div>
+      <div class="victory-sub" id="v-sub"></div>
+      <div class="card" style="width:100%;margin-bottom:14px;text-align:left">
+        <div class="section-label" style="margin-bottom:8px">🔍 mots de la partie</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <div>
+            <div style="font-size:.72rem;color:var(--text2);text-transform:uppercase;letter-spacing:1px">Civils</div>
+            <div style="font-weight:900;color:var(--g);font-size:1rem" id="v-civil-word">—</div>
+          </div>
+          <div>
+            <div style="font-size:.72rem;color:var(--text2);text-transform:uppercase;letter-spacing:1px">Undercover
+            </div>
+            <div style="font-weight:900;color:var(--r);font-size:1rem" id="v-under-word">—</div>
+          </div>
+        </div>
+      </div>
+      <div class="recap-list" id="recap-list"></div>
+      <div style="width:100%" class="flex-col safe-bottom">
+        <div id="victory-btns-online" style="display:none;flex-direction:column;gap:9px;width:100%">
+          <div id="victory-host-btns" style="display:none">
+            <button class="btn btn-primary" onclick="onRejouer()">🔄 RELANCER UNE PARTIE</button>
+          </div>
+          <div id="victory-player-btns" style="display:none">
+            <button class="btn btn-secondary" disabled>⏳ En attente de l'hôte…</button>
+          </div>
+          <button class="btn btn-ghost" onclick="onAccueil()">🚪 Quitter la room</button>
+        </div>
+        <div id="victory-btns-offline" style="width:100%;display:flex;flex-direction:column;gap:9px">
+          <button class="btn btn-primary" onclick="onRejouer()">🔄 REJOUER</button>
+          <button class="btn btn-ghost" onclick="onAccueil()">🏠 Accueil</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    // ══════════════════════════════════════════════════════════════════════
+    // SFX — Web Audio API
+    // ══════════════════════════════════════════════════════════════════════
+    let _sfxCtx = null;
+
+    function sfxCtx() {
+      if (!_sfxCtx) _sfxCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (_sfxCtx.state === 'suspended') _sfxCtx.resume();
+      return _sfxCtx;
+    }
+
+    function sfxTone(freq, type = 'sine', vol = 0.3, dur = 0.15, delay = 0) {
+      try {
+        const ctx = sfxCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(0, ctx.currentTime + delay);
+        gain.gain.linearRampToValueAtTime(vol, ctx.currentTime + delay + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + dur + 0.05);
+      } catch (e) { }
+    }
+
+    function sfxNoise(vol = 0.15, dur = 0.08, delay = 0) {
+      try {
+        const ctx = sfxCtx();
+        const buf = ctx.createBuffer(1, ctx.sampleRate * 0.2, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1);
+        const src = ctx.createBufferSource();
+        const gain = ctx.createGain();
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1200;
+        src.buffer = buf;
+        src.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+        gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
+        src.start(ctx.currentTime + delay);
+        src.stop(ctx.currentTime + delay + dur + 0.05);
+      } catch (e) { }
+    }
+
+    const SFX = {
+      click() { sfxTone(600, 'sine', 0.12, 0.06); },
+      reveal() {
+        sfxTone(400, 'sine', 0.15, 0.12, 0);
+        sfxTone(600, 'sine', 0.15, 0.12, 0.08);
+        sfxTone(900, 'sine', 0.2, 0.2, 0.16);
+      },
+      start() {
+        sfxTone(500, 'square', 0.08, 0.06, 0);
+        sfxTone(800, 'square', 0.12, 0.1, 0.07);
+      },
+      pass() {
+        sfxTone(700, 'sine', 0.15, 0.08, 0);
+        sfxTone(1000, 'sine', 0.1, 0.1, 0.09);
+      },
+      tick() { sfxTone(880, 'sine', 0.04, 0.04); },
+      tickWarn() { sfxTone(660, 'square', 0.07, 0.05); },
+      timesUp() {
+        sfxTone(300, 'sawtooth', 0.2, 0.1, 0);
+        sfxTone(200, 'sawtooth', 0.2, 0.15, 0.1);
+        sfxNoise(0.3, 0.15, 0.08);
+      },
+      vote() { sfxTone(440, 'sine', 0.1, 0.08); },
+      voteConfirm() {
+        sfxTone(500, 'sine', 0.12, 0.06, 0);
+        sfxTone(750, 'sine', 0.15, 0.1, 0.07);
+      },
+      elim() {
+        sfxNoise(0.25, 0.1, 0);
+        sfxTone(200, 'sawtooth', 0.2, 0.3, 0.05);
+        sfxTone(100, 'sawtooth', 0.15, 0.4, 0.2);
+      },
+      elimCivil() {
+        sfxTone(400, 'sine', 0.15, 0.1, 0);
+        sfxTone(300, 'sine', 0.15, 0.15, 0.1);
+        sfxTone(200, 'sine', 0.12, 0.25, 0.2);
+      },
+      elimUnder() {
+        sfxTone(500, 'sine', 0.12, 0.08, 0);
+        sfxTone(700, 'sine', 0.15, 0.08, 0.09);
+        sfxTone(1000, 'sine', 0.18, 0.15, 0.18);
+      },
+      victory() {
+        [0, 0.12, 0.24, 0.36, 0.48].forEach((d, i) => {
+          sfxTone([500, 600, 700, 900, 1200][i], 'sine', 0.18, 0.2, d);
+        });
+      },
+      defeat() {
+        sfxTone(400, 'sawtooth', 0.15, 0.2, 0);
+        sfxTone(300, 'sawtooth', 0.15, 0.25, 0.2);
+        sfxTone(200, 'sawtooth', 0.12, 0.3, 0.4);
+      },
+      connect() {
+        sfxTone(600, 'sine', 0.1, 0.08, 0);
+        sfxTone(900, 'sine', 0.12, 0.12, 0.09);
+      },
+      error() { sfxTone(200, 'square', 0.12, 0.15); },
+      roundEnd() {
+        sfxTone(600, 'sine', 0.1, 0.08, 0);
+        sfxTone(700, 'sine', 0.12, 0.1, 0.09);
+        sfxTone(800, 'sine', 0.1, 0.08, 0.19);
+      },
+      gameStart() {
+        sfxTone(300, 'sine', 0.1, 0.08, 0);
+        sfxTone(500, 'sine', 0.15, 0.1, 0.1);
+        sfxTone(700, 'sine', 0.2, 0.15, 0.2);
+        sfxTone(1000, 'sine', 0.18, 0.2, 0.35);
+      },
+      playerJoin() {
+        sfxTone(800, 'sine', 0.12, 0.06, 0);
+        sfxTone(1100, 'sine', 0.1, 0.08, 0.07);
+      },
+      countdown() {
+        sfxTone(880, 'square', 0.15, 0.1);
+      },
+    };
+
+    // ══════════════════════════════════════════════════════════════════════
+    // BASE DE DONNÉES — DUOS ORGANISÉS PAR CARACTÈRE, APPARENCE, POUVOIRS & RÔLES
+    // ══════════════════════════════════════════════════════════════════════
+    const DB = {
+      "Manga & Animé 🗾": {
+        "Cyberpunk: Edgerunners": [
+          // ── Apparence & Style Visuel ──
+          ["Lucy (Cyberpunk: Edgerunners)", "Zero Two (Darling in the FranXX)"], // Cheveux clairs/roses iconiques, regard perçant, héroïnes fugitives et mystérieuses
+          ["Rebecca (Cyberpunk: Edgerunners)", "Jinx (Arcane)"], // Petite taille, couettes/cheveux colorés, tatouages, armes démesurées et folie douce
+          ["Maine (Cyberpunk: Edgerunners)", "Barbe Blanche (One Piece)"], // Colosse musclé imposant, figure paternelle protectrice qui tombe debout
+          ["Adam Smasher (Cyberpunk: Edgerunners)", "General Grievous (Star Wars)"], // Corps quasi 100% robotique massif et intimidant, zéro pitié
+          ["Faraday (Cyberpunk: Edgerunners)", "Silco (Arcane)"], // Costume impeccable, défaut oculaire marqué, manipulateur froid et calculateur
+          // ── Caractère & Psychologie ──
+          ["David Martinez (Cyberpunk: Edgerunners)", "Eren Yeager (Attaque des Titans)"], // Impulsifs, prêts à sacrifier leur humanité et leur corps pour protéger leurs proches
+          ["David Martinez (Cyberpunk: Edgerunners)", "Kaneki Ken (Tokyo Ghoul)"], // Garçons ordinaires qui sombrent mentalement après une modification forcée
+          ["Rebecca (Cyberpunk: Edgerunners)", "Power (Chainsaw Man)"], // Hyperactives, vulgaires, bruyantes, attachantes et ultra loyales
+          ["Kiwi (Cyberpunk: Edgerunners)", "Sombra (Overwatch)"], // Cyniques, sarcastiques, méfiantes envers tout le monde, hackeuses hors pair
+          ["Maine (Cyberpunk: Edgerunners)", "Jet Black (Cowboy Bebop)"], // Vétérans bourrus au bras cybernétique qui veillent sur leur équipe de marginaux
+          // ── Saison 2 ──
+          ["Weak 'King' Kingsley (Cyberpunk: Edgerunners 2)", "All Might (My Hero Academia)"], // Anciennes légendes affaiblies physiquement après avoir perdu leur gloire
+          ["Weak 'King' Kingsley (Cyberpunk: Edgerunners 2)", "Jet Black (Cowboy Bebop)"], // Vétérans fatigués portant les cicatrices de leur passé
+          ["D (Cyberpunk: Edgerunners 2)", "Sasuke (Naruto)"], // Solitaires, froids, obsédés par la vengeance de leur clan décimé
+          ["D (Cyberpunk: Edgerunners 2)", "Kurapika (Hunter x Hunter)"], // Calculateur, calme en apparence mais consumé par la vengeance
+          ["Talia Yang (Cyberpunk: Edgerunners 2)", "Jinx (Arcane)"], // Imprévisibles, nerveuses, accros à l'adrénaline et au chrome
+          ["Roman Carax (Cyberpunk: Edgerunners 2)", "Frank West (Cyberpunk & Jeux Vidéo)"], // Obstinés, prêts à risquer leur peau pour filmer/capturer la vérité
+          ["Capri (Cyberpunk: Edgerunners 2)", "Cortana (Cyberpunk & Jeux Vidéo)"] // Présences numériques intelligentes et sarcastiques liées à un projet secret
+        ],
+        "One Piece": [
+          // ── Apparence & Look ──
+          ["Zoro (One Piece)", "Kenpachi Zaraki (Bleach)"], // Grande cicatrice à l'œil, sabreurs bourrins, aucun sens de l'orientation
+          ["Shanks (One Piece)", "Gildarts (Fairy Tail)"], // Cheveux roux, barbe de trois jours, bras gauche manquant, aura écrasante
+          ["Nami (One Piece)", "Lucy Heartfilia (Fairy Tail)"], // Jeunes femmes séduisantes qui utilisent leur charme et recadrent les idiots
+          ["Doflamingo (One Piece)", "Hisoka (Hunter x Hunter)"], // Grands, excentriques, sourire sadique permanent, style flamboyant
+          ["Crocodile (One Piece)", "Gaara (Naruto)"], // Cicatrice/marque au visage, regard glacial, manipulent le sable
+          // ── Caractère & Tempérament ──
+          ["Luffy (One Piece)", "Goku (Dragon Ball)"], // Naïfs, gloutons insatiables, insouciants mais terrifiants quand on touche à leurs amis
+          ["Luffy (One Piece)", "Natsu (Fairy Tail)"], // Fonceurs sans réfléchir, loyauté absolue, mal des transports/imprudents
+          ["Sanji (One Piece)", "Brock (Pokémon)"], // Galants invétérés qui perdent tout moyen devant une belle femme, excellents cuisiniers
+          ["Sanji (One Piece)", "Ban (Seven Deadly Sins)"], // Cuisiniers hors pair, nonchalants, bagarreurs et grands charmeurs
+          ["Usopp (One Piece)", "King (One Punch Man)"], // Lâches et bluffeurs malgré eux, pris pour des dieux vivants par leurs ennemis
+          ["Ace (One Piece)", "Rengoku (Demon Slayer)"], // Grands frères chaleureux, souriants, optimistes, pouvoir du feu, fin tragique
+          ["Trafalgar Law (One Piece)", "Megumi Fushiguro (Jujutsu Kaisen)"], // Cernes sous les yeux, sérieux, calmes, entourés d'idiots hyperactifs
+          ["Chopper (One Piece)", "Happy (Fairy Tail)"] // Petites mascottes adorables et naïves qui parlent et accompagnent les héros
+        ],
+        "Naruto": [
+          // ── Apparence & Style ──
+          ["Kakashi (Naruto)", "Gojo (Jujutsu Kaisen)"], // Cheveux blancs dressés, visage/yeux masqués, grands et élancés
+          ["Rock Lee (Naruto)", "Might Guy (Naruto)"], // Coupe au bol, gros sourcils noirs, combinaison verte moulante
+          ["Sasuke (Naruto)", "Hiei (Yu Yu Hakusho)"], // Cheveux noirs en bataille, regard sombre et froid, épéistes aux flammes noires
+          ["Itachi (Naruto)", "Ulquiorra (Bleach)"], // Visage pâle, traits tirés, regard mélancolique et calme olympien
+          // ── Caractère & Psychologie ──
+          ["Naruto (Naruto)", "Yuji Itadori (Jujutsu Kaisen)"], // Optimistes, empathiques, énergiques, abritent un démon redoutable en eux
+          ["Naruto (Naruto)", "Asta (Black Clover)"], // Bruyants, têtus, rejetés au départ mais déterminés à devenir le chef
+          ["Sasuke (Naruto)", "Kurapika (Hunter x Hunter)"], // Rancuniers, froids, prêts à couper tous les liens pour venger leur clan
+          ["Kakashi (Naruto)", "Aizawa (My Hero Academia)"], // Professeurs blasés, toujours en retard/fatigués, mais ultra protecteurs
+          ["Shikamaru (Naruto)", "L (Death Note)"], // Génies fainéants, posture voûtée, air constamment ennuyé
+          ["Jiraya (Naruto)", "Tortue Géniale (Dragon Ball)"], // Vieux maîtres pervers et drôles mais redoutables et sages au combat
+          ["Itachi (Naruto)", "Severus Rogue (Harry Potter)"], // Froids et distants en apparence, jouent les traîtres par pur sacrifice
+          ["Madara (Naruto)", "Aizen (Bleach)"] // Arrogants, manipulateurs géniaux, regardent tout le monde de haut
+        ],
+        "Dragon Ball": [
+          // ── Apparence & Physique ──
+          ["Broly (Dragon Ball)", "Hulk (Marvel)"], // Colosse ultra musclé à la peau/cheveux verts, déchirant ses vêtements de rage
+          ["Freezer (Dragon Ball)", "Mewtwo (Pokémon)"], // Silhouette élancée blanche et violette, longue queue, regard méprisant
+          ["Cell (Dragon Ball)", "Meruem (Hunter x Hunter)"], // Humanoïde vert à carapace d'insecte, queue/aiguillon, stature royale
+          ["Vegeta (Dragon Ball)", "Hiei (Yu Yu Hakusho)"], // Petite taille, cheveux noirs dressés en flammes, front marqué, air renfrogné
+          // ── Caractère & Tempérament ──
+          ["Goku (Dragon Ball)", "Saitama (One Punch Man)"], // Simples d'esprit au quotidien, passionnés uniquement par un bon combat
+          ["Goku (Dragon Ball)", "Superman (DC)"], // Cœur pur, bienveillants, sauveurs venus d'une autre planète
+          ["Vegeta (Dragon Ball)", "Bakugo (My Hero Academia)"], // Orgueilleux, colériques, hurlent souvent, obsession de surpasser le héros
+          ["Gohan (Dragon Ball)", "Invincible (Invincible)"], // Doux et pacifiques de nature, déchaînent une rage terrible quand on menace leurs proches
+          ["Piccolo (Dragon Ball)", "Zoro (One Piece)"] // Solitaires, stoïques, bras croisés, passent leur temps à méditer et s'entraîner
+        ],
+        "Jujutsu Kaisen": [
+          // ── Apparence & Look ──
+          ["Gojo (Jujutsu Kaisen)", "Kakashi (Naruto)"], // Cheveux blancs, bandeau/masque sur le visage, sourire narquois
+          ["Toji Fushiguro (Jujutsu Kaisen)", "Zoro (One Piece)"], // Physique athlétique musclé, cicatrice à la lèvre/œil, manient des armes blanches
+          ["Mahito (Jujutsu Kaisen)", "Shigaraki (My Hero Academia)"], // Peau pâle, longs cheveux gris/bleus négligés, sourire dérangé
+          // ── Caractère & Tempérament ──
+          ["Yuji Itadori (Jujutsu Kaisen)", "Denji (Chainsaw Man)"], // Ados simples, spontanés, prêts à tout pour leurs amis malgré la malédiction en eux
+          ["Gojo (Jujutsu Kaisen)", "Kisuke Urahara (Bleach)"], // Farceurs, immatures en apparence, mais génies calculateurs invincibles
+          ["Megumi Fushiguro (Jujutsu Kaisen)", "Aki Hayakawa (Chainsaw Man)"], // Calmes, sérieux, pessimistes, toujours entourés de deux coéquipiers ingérables
+          ["Nobara Kugisaki (Jujutsu Kaisen)", "Power (Chainsaw Man)"], // Sûres d'elles, impulsives, vaniteuses et bagarreuses
+          ["Nanami (Jujutsu Kaisen)", "Leorio (Hunter x Hunter)"] // Portent un costume-cravate, pragmatiques, râlent contre les heures sup et les ados
+        ],
+        "My Hero Academia": [
+          // ── Apparence & Look ──
+          ["Todoroki (My Hero Academia)", "Zuko (Avatar)"], // Cicatrice de brûlure autour de l'œil gauche, pouvoir du feu, visage fermé
+          ["All Might (My Hero Academia)", "Superman (DC)"], // Carrure héroïque massive, costume bleu/rouge/jaune, sourire rassurant
+          ["Shigaraki (My Hero Academia)", "L (Death Note)"], // Posture voûtée, cernes profonds, visage pâle et négligé
+          // ── Caractère & Tempérament ──
+          ["Deku (My Hero Academia)", "Spider-Man (Marvel)"], // Nerveux, timides, marmonnent souvent, sens du devoir écrasant
+          ["Deku (My Hero Academia)", "Asta (Black Clover)"], // Acharnés du travail, nés sans aucun don dans un monde de pouvoirs
+          ["Bakugo (My Hero Academia)", "Vegeta (Dragon Ball)"], // Explosifs, arrogants, incapables d'accepter d'être derrière le héros
+          ["Endeavor (My Hero Academia)", "Ozai (Avatar)"] // Pères durs, obsédés par la puissance et la perfection de leur héritier
+        ],
+        "Hunter x Hunter": [
+          // ── Apparence & Look ──
+          ["Hisoka (Hunter x Hunter)", "Joker (DC)"], // Maquillage de clown pâle, cheveux colorés, sourire inquiétant, jeu de cartes
+          ["Meruem (Hunter x Hunter)", "Cell (Dragon Ball)"], // Chimère/androïde vert à l'allure royale et impitoyable
+          // ── Caractère & Tempérament ──
+          ["Gon (Hunter x Hunter)", "Luffy (One Piece)"], // Enfants naïfs, souriants, francs, mais capables d'une colère froide effrayante
+          ["Killua (Hunter x Hunter)", "Sasuke (Naruto)"], // Prodiges froids et méfiants issus d'une famille redoutée, pouvoir électrique
+          ["Killua (Hunter x Hunter)", "Zenitsu (Demon Slayer)"], // Vitesse fulgurante basée sur la foudre (l'un calme, l'autre paniqué)
+          ["Kurapika (Hunter x Hunter)", "Sasuke (Naruto)"] // Calmes, intelligents, mais rongés par le désir de venger leur clan massacré
+        ],
+        "Death Note": [
+          // ── Apparence & Look ──
+          ["L (Death Note)", "Shikamaru (Naruto)"], // Cheveux noirs en bataille, cernes marqués, regard endormi mais cerveau en ébullition
+          ["Misa Amane (Death Note)", "Harley Quinn (DC)"], // Blondes à couettes, style gothique/excentrique, follement amoureuses d'un psychopathe
+          // ── Caractère & Tempérament ──
+          ["Light Yagami (Death Note)", "Lelouch (Code Geass)"], // Élèves modèles charismatiques mais mégalomanes, prêts à tout manipuler en secret
+          ["L (Death Note)", "Sherlock Holmes (Films cultes)"], // Détectives asociaux, maniaques, obsédés par les énigmes impossibles
+          ["Ryuk (Death Note)", "Hisoka (Hunter x Hunter)"] // Observateurs sadiques qui n'agissent que pour tromper leur ennui
+        ],
+        "Attaque des Titans": [
+          // ── Apparence & Look ──
+          ["Levi (Attaque des Titans)", "Zoro (One Piece)"], // Regard perçant et froid, cicatrices, manient deux lames avec une agilité mortelle
+          ["Mikasa (Attaque des Titans)", "2B (Cyberpunk & Jeux Vidéo)"], // Cheveux noirs courts au carré, visage impassible, guerrières redoutables
+          ["Titan Colossal (Attaque des Titans)", "Godzilla (Films cultes)"], // Géant titanesque dégageant une chaleur/énergie destructrice
+          // ── Caractère & Tempérament ──
+          ["Eren Yeager (Attaque des Titans)", "Lelouch (Code Geass)"], // Déterminés, sombres, prêts à devenir le monstre absolu pour libérer les leurs
+          ["Levi (Attaque des Titans)", "Kakashi (Naruto)"], // Stoïques, blasés, traumatisés par la perte de leurs proches mais piliers de leur camp
+          ["Erwin Smith (Attaque des Titans)", "Roy Mustang (Fullmetal Alchemist)"] // Leaders charismatiques, froids et calculateurs prêts aux pires sacrifices
+        ]
+      },
+      "Séries & Films 🎬": {
+        "Star Wars": [
+          // ── Apparence & Look ──
+          ["Dark Vador (Star Wars)", "Obito Uchiwa (Naruto)"], // Masque intégral intimidant cachant un visage défiguré par le feu/combat
+          ["Yoda (Star Wars)", "Dobby (Harry Potter)"], // Petite taille, grandes oreilles pointues, grands yeux, façon de parler unique
+          ["Yoda (Star Wars)", "Maître Oogway (Films cultes)"], // Vieux maîtres verts très âgés, lents, remplis de sagesse
+          ["Chewbacca (Star Wars)", "Groot (Marvel)"], // Grands colosses non-humains fidèles que seul leur partenaire comprend vraiment
+          // ── Caractère & Tempérament ──
+          ["Luke Skywalker (Star Wars)", "Harry Potter (Harry Potter)"], // Orphelins idéalistes élevés par leur oncle et tante avant de découvrir leur destin
+          ["Dark Vador (Star Wars)", "Voldemort (Harry Potter)"], // Seigneurs noirs autoritaires inspirant la terreur à leurs propres subordonnés
+          ["Han Solo (Star Wars)", "Jack Sparrow (Films cultes)"], // Contrebandiers/pirates cyniques, charmeurs, roublards et toujours endettés
+          ["Han Solo (Star Wars)", "Indiana Jones (Films cultes)"], // Aventuriers sarcastiques au grand cœur avec un équipement mythique
+          ["Mandalorian (Star Wars)", "Geralt de Riv (Cyberpunk & Jeux Vidéo)"] // Guerriers solitaires, taiseux et pragmatiques qui finissent par adopter un enfant
+        ],
+        "Harry Potter": [
+          // ── Apparence & Look ──
+          ["Harry Potter (Harry Potter)", "Percy Jackson (Films cultes)"], // Ados bruns aux yeux clairs, marque/destin lié à une prophétie
+          ["Voldemort (Harry Potter)", "Orochimaru (Naruto)"], // Peau cadavérique, traits reptiliens, obsession maladive pour l'immortalité
+          ["Dumbledore (Harry Potter)", "Gandalf (Films cultes)"], // Longue barbe blanche, robe de mage, chapeau pointu, regard malicieux
+          ["Dobby (Harry Potter)", "Gollum (Films cultes)"], // Petites créatures chétives aux grands yeux, parlent d'eux à la troisième personne
+          // ── Caractère & Tempérament ──
+          ["Hermione Granger (Harry Potter)", "Annabeth Chase (Films cultes)"], // Intellos brillantes, autoritaires, sauvent constamment leurs amis grâce à leur savoir
+          ["Drago Malefoy (Harry Potter)", "Bakugo (My Hero Academia)"], // Rivaux blonds arrogants, colériques et obsédés par leur statut
+          ["Severus Rogue (Harry Potter)", "Itachi (Naruto)"] // Froids, sarcastiques, détestés de tous mais dévoués en secret jusqu'à la mort
+        ],
+        "Game of Thrones": [
+          // ── Apparence & Look ──
+          ["Jon Snow (Game of Thrones)", "Aragorn (Films cultes)"], // Cheveux noirs bouclés, barbe, tenue sombre du Nord/Rôdeur, épée légendaire
+          ["Le Roi de la Nuit (Game of Thrones)", "Roi-Liche Arthas (Cyberpunk & Jeux Vidéo)"], // Peau glaciale, yeux bleu perçant, armure sombre, commande les morts
+          // ── Caractère & Tempérament ──
+          ["Daenerys (Game of Thrones)", "Eren Yeager (Attaque des Titans)"], // Idéalistes libérateurs qui basculent dans une destruction impitoyable
+          ["Arya Stark (Game of Thrones)", "Killua (Hunter x Hunter)"], // Jeunes assassins agiles, froids et méthodiques malgré leur jeune âge
+          ["Tyrion Lannister (Game of Thrones)", "Loki (Marvel)"] // Sarcastiques, rusés, beaux parleurs, rejetés par leur propre famille
+        ],
+        "Films cultes": [
+          // ── Apparence & Look ──
+          ["John Wick (Films cultes)", "Neo (Matrix)"], // Costume/manteau noir intégral, cheveux mi-longs noirs, visage fermé
+          ["Terminator (Films cultes)", "RoboCop (Films cultes)"], // Colosse cyborg implacable des années 80 au visage de marbre
+          ["Joker (Films cultes)", "Le Bouffon Vert (Marvel)"], // Sourire démentiel, costume violet/vert, génies du chaos
+          // ── Caractère & Tempérament ──
+          ["John Wick (Films cultes)", "Le Punisher (Marvel)"], // Hommes brisés, silencieux et impitoyables motivés par la vengeance
+          ["Jack Sparrow (Films cultes)", "Luffy (One Piece)"], // Capitaines excentriques, imprévisibles et insouciants en quête d'un trésor
+          ["James Bond (Films cultes)", "Ethan Hunt (Films cultes)"], // Espions élégants, audacieux, toujours prêts à désobéir aux ordres en mission
+          ["Rocky Balboa (Films cultes)", "Ip Man (Films cultes)"] // Combattants humbles, calmes et dotés d'une volonté inébranlable
+        ]
+      },
+      "Comics & Super-héros 🦸": {
+        "Marvel": [
+          // ── Apparence & Look ──
+          ["Captain America (Marvel)", "Superman (DC)"], // Costume bleu et rouge iconique, carrure athlétique, visage franc
+          ["Hulk (Marvel)", "Broly (Dragon Ball)"], // Géant vert ultra musclé à la force colossale incontrôlable
+          ["Deadpool (Marvel)", "Deathstroke (DC)"], // Masque intégral rouge/orange et noir, deux katanas dans le dos, pistolets
+          ["Venom (Marvel)", "Spawn (Comics)"], // Silhouette noire menaçante, yeux blancs effrayants, antihéros sombre
+          // ── Caractère & Tempérament ──
+          ["Spider-Man (Marvel)", "Nightwing (DC)"], // Jeunes héros acrobatiques, bavards et blagueurs pendant les combats
+          ["Iron Man (Marvel)", "Batman (DC)"], // Milliardaires brillants, arrogants/solitaires, sans super-pouvoirs mais équipés de gadgets
+          ["Thor (Marvel)", "Shazam (DC)"], // Guerriers liés à la foudre, naïfs et enthousiastes face au monde moderne
+          ["Wolverine (Marvel)", "Guts (Manga)"], // Bourrus, solitaires, marqués par la souffrance, animés par une rage animale
+          ["Doctor Strange (Marvel)", "John Constantine (DC)"], // Sorciers cyniques, arrogants et sûrs d'eux face aux forces occultes
+          ["Loki (Marvel)", "Itachi (Naruto)"] // Frères ambigus, manipulateurs et maîtres de l'illusion
+        ],
+        "DC": [
+          // ── Apparence & Look ──
+          ["Batman (DC)", "Moon Knight (Marvel)"], // Justicier nocturne en cape et masque sombre qui terrorise les criminels
+          ["Flash (DC)", "Quicksilver (Marvel)"], // Jeunes hommes en tenue moulante rouge/argentée dotés d'une vitesse supersonique
+          ["Aquaman (DC)", "Namor (Marvel)"], // Physique athlétique, trident à la main, rois fiers des océans
+          // ── Caractère & Tempérament ──
+          ["Batman (DC)", "Iron Man (Marvel)"], // Génies stratégiques paranoïaques qui prévoient un plan contre tout le monde
+          ["Superman (DC)", "Goku (Dragon Ball)"], // Optimistes, bienveillants, protecteurs ultimes de la Terre
+          ["Wonder Woman (DC)", "Captain Marvel (Marvel)"], // Guerrières fières, nobles, déterminées et quasi-invincibles
+          ["Joker (DC)", "Hisoka (Hunter x Hunter)"] // Psychopathes imprévisibles obsédés par leur duel avec le héros
+        ],
+        "The Boys": [
+          // ── Apparence & Look ──
+          ["Homelander (The Boys)", "Superman (DC)"], // Cape, costume bleu et rouge, vol, vision laser (l'un pur, l'autre monstrueux)
+          ["A-Train (The Boys)", "Flash (DC)"], // Tenue aérodynamique moulante, pose de sprinter, vitesse éclair
+          ["Black Noir (The Boys)", "Snake Eyes (Films cultes)"], // Combinaison noire intégrale, masque muet, katanas et discrétion absolue
+          // ── Caractère & Tempérament ──
+          ["Homelander (The Boys)", "Omni-Man (Invincible)"], // Faux sauveurs souriants en public, mais impitoyables, narcissiques et cruels
+          ["Billy Butcher (The Boys)", "Le Punisher (Marvel)"], // Cyniques, violents, rancuniers, prêts à tout pour exterminer leur cible
+          ["Soldier Boy (The Boys)", "Captain America (Marvel)"] // Super-soldats d'une autre époque avec un bouclier (l'un noble, l'autre arrogant)
+        ]
+      },
+      "Jeux Vidéo 🎮": {
+        "Cyberpunk 2077": [
+          // ── Apparence & Style ──
+          ["Johnny Silverhand (Cyberpunk 2077)", "Jinx (Arcane)"], // Look punk/rebelle iconique, cheveux longs/tatouages, obsession de tout faire exploser
+          ["Adam Smasher (Cyberpunk 2077)", "Terminator (Films cultes)"], // Colosse cybernétique métallique sans aucune expression humaine
+          ["Goro Takemura (Cyberpunk 2077)", "Zoro (One Piece)"], // Catogan/cheveux attachés, regard sévère, sabre, loyauté et honneur absolus
+          ["Judy Alvarez (Cyberpunk 2077)", "Rebecca (Cyberpunk: Edgerunners)"], // Tatouages colorés, style punk urbain, forte personnalité
+          // ── Caractère & Psychologie ──
+          ["V (Cyberpunk 2077)", "David Martinez (Cyberpunk: Edgerunners)"], // Mercenaires ambitieux de Night City prêts à risquer la cyberpsychose pour devenir une légende
+          ["V (Cyberpunk 2077)", "Neo (Matrix)"], // Rebelles connectés à une technologie qui menace leur esprit, luttant contre le système
+          ["Johnny Silverhand (Cyberpunk 2077)", "Sukuna (Jujutsu Kaisen)"], // Esprits arrogants et dangereux coincés dans la tête du héros
+          ["Johnny Silverhand (Cyberpunk 2077)", "Tyler Durden (Films cultes)"], // Anarchistes charismatiques hallucinés qui poussent le héros à détruire les corporations
+          ["Panam Palmer (Cyberpunk 2077)", "Furiosa (Films cultes)"], // Pilotes nomades du désert au caractère explosif, indépendantes et ultra loyales
+          ["Judy Alvarez (Cyberpunk 2077)", "Lucy (Cyberpunk: Edgerunners)"], // Rêveuses, sensibles derrière leur carapace, veulent juste fuir Night City
+          ["Jackie Welles (Cyberpunk 2077)", "Kamina (Gurren Lagann)"], // Meilleurs amis chaleureux, bruyants et optimistes qui visent les sommets
+          ["Songbird (Cyberpunk 2077: Phantom Liberty)", "Lucy (Cyberpunk: Edgerunners)"], // Netrunners de génie exploitées comme des armes et prêtes à tout pour leur liberté
+          ["Solomon Reed (Cyberpunk 2077: Phantom Liberty)", "Nick Fury (Marvel)"] // Agents secrets vétérans, froids, paranoïaques et fidèles à leur mission
+        ],
+        "Classiques": [
+          // ── Apparence & Look ──
+          ["Mario (Cyberpunk & Jeux Vidéo)", "Sonic (Cyberpunk & Jeux Vidéo)"], // Mascottes colorées iconiques (rouge/bleu) du jeu de plateforme
+          ["Kratos (Cyberpunk & Jeux Vidéo)", "Guts (Manga)"], // Guerriers musclés cicatrisés au visage fermé maniant une arme brutale
+          ["Master Chief (Cyberpunk & Jeux Vidéo)", "Doomguy (Cyberpunk & Jeux Vidéo)"], // Colosse silencieux en armure verte intégrale et visière dorée
+          ["2B (Cyberpunk & Jeux Vidéo)", "Raiden (Cyberpunk & Jeux Vidéo)"], // Cheveux blancs/argentés, bandeau sur les yeux, sabre haute fréquence
+          ["Scorpion (Cyberpunk & Jeux Vidéo)", "Sub-Zero (Cyberpunk & Jeux Vidéo)"], // Ninjas masqués (jaune/bleu) rivaux maîtrisant le feu et la glace
+          // ── Caractère & Tempérament ──
+          ["Link (Cyberpunk & Jeux Vidéo)", "Cloud Strife (Cyberpunk & Jeux Vidéo)"], // Épéistes réservés/taiseux chargés de sauver le monde
+          ["Geralt de Riv (Cyberpunk & Jeux Vidéo)", "Mandalorian (Star Wars)"], // Chasseurs pragmatiques, cyniques en apparence, très attachés à leur protégée
+          ["Lara Croft (Cyberpunk & Jeux Vidéo)", "Nathan Drake (Cyberpunk & Jeux Vidéo)"], // Aventuriers audacieux, débrouillards et obsédés par les reliques anciennes
+          ["Solid Snake (Cyberpunk & Jeux Vidéo)", "Sam Fisher (Cyberpunk & Jeux Vidéo)"], // Soldats d'élite calmes, sarcastiques et spécialistes de l'infiltration
+          ["Arthur Morgan (Cyberpunk & Jeux Vidéo)", "John Marston (Cyberpunk & Jeux Vidéo)"] // Hors-la-loi bourrus au grand cœur en quête de rédemption
+        ]
+      }
+    };
+
+    const CATEGORIES_META = {
+      "Cyberpunk: Edgerunners": { emoji: "🦾", color: "#facc15" },
+      "One Piece": { emoji: "⚓", color: "#ff9900" },
+      "Naruto": { emoji: "🍥", color: "#ff6b6b" },
+      "Jujutsu Kaisen": { emoji: "👁️", color: "#8b5cf6" },
+      "Dragon Ball": { emoji: "⚡", color: "#f59e0b" },
+      "My Hero Academia": { emoji: "💥", color: "#10b981" },
+      "Hunter x Hunter": { emoji: "🎴", color: "#3b82f6" },
+      "Death Note": { emoji: "📓", color: "#111827" },
+      "Attaque des Titans": { emoji: "🧱", color: "#78716c" },
+      "Marvel": { emoji: "🦸", color: "#dc2626" },
+      "DC": { emoji: "🦇", color: "#1d4ed8" },
+      "The Boys": { emoji: "🔴", color: "#facc15" },
+      "Star Wars": { emoji: "🌌", color: "#4ade80" },
+      "Harry Potter": { emoji: "🪄", color: "#7c3aed" },
+      "Game of Thrones": { emoji: "👑", color: "#d97706" },
+      "Films cultes": { emoji: "🎬", color: "#f97316" },
+      "Cyberpunk 2077": { emoji: "🌆", color: "#00eeff" },
+      "Classiques": { emoji: "🎮", color: "#34d399" },
+    };
+
+    // ══════════════════════════════════════════════════════════════════════
+    // SYSTÈME ANTI-RÉPÉTITION (Persistant via localStorage)
+    // ══════════════════════════════════════════════════════════════════════
+    const HISTORY_KEY = 'impostor_league_used_pairs_v1';
+
+    function getUsedPairs() {
+      try {
+        return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function markPairAsUsed(pair) {
+      try {
+        const key = [...pair].sort().join('||');
+        let used = getUsedPairs();
+        if (!used.includes(key)) {
+          used.push(key);
+          // Garde les 150 dernières paires jouées en mémoire
+          if (used.length > 150) used = used.slice(used.length - 150);
+          localStorage.setItem(HISTORY_KEY, JSON.stringify(used));
+        }
+      } catch (e) { }
+    }
+
+    function clearUsedPairs() {
+      try { localStorage.removeItem(HISTORY_KEY); } catch (e) { }
+    }
+
+    function pickSmartPair(validPairs) {
+      // 1. Dédoublonner les paires identiques (ex: Goku/Superman présent dans DBZ et DC)
+      const uniqueMap = new Map();
+      for (const p of validPairs) {
+        const key = [...p].sort().join('||');
+        if (!uniqueMap.has(key)) uniqueMap.set(key, p);
+      }
+      const uniquePairs = Array.from(uniqueMap.entries());
+      const used = new Set(getUsedPairs());
+
+      // 2. Filtrer celles qui n'ont pas encore été jouées récemment
+      let freshPairs = uniquePairs.filter(([key]) => !used.has(key));
+
+      // 3. Si toutes les paires des catégories sélectionnées ont été jouées, on réinitialise le cycle
+      if (freshPairs.length === 0) {
+        freshPairs = uniquePairs;
+        clearUsedPairs();
+        toast('🔄 Toutes les paires vues ! Nouveau cycle lancé.', 'success');
+      }
+
+      // 4. Tirage aléatoire parmi les paires fraîches
+      const chosenEntry = freshPairs[Math.floor(Math.random() * freshPairs.length)];
+      const chosenPair = chosenEntry[1];
+      markPairAsUsed(chosenPair);
+      return chosenPair;
+    }
+
+    // ══════════════════════════════════════════
+    // STATE
+    // ══════════════════════════════════════════
+    let state = {
+      players: [],
+      numUndercover: 1,
+      numMrWhite: 0,
+      selectedCats: new Set(Object.values(DB).map(g => Object.keys(g)).flat()),
+      roles: [],
+      civilWord: '',
+      undercoverWord: '',
+      round: 1,
+      distIndex: 0,
+      speakingOrder: [],
+      currentSpeaker: 0,
+      votedOut: null,
+      mrwhiteEliminated: null,
+    };
+
+    // ══════════════════════════════════════════
+    // HELPERS
+    // ══════════════════════════════════════════
+    function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function shuffle(arr) { let a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; }
+    function initial(name) { return (name || '?')[0].toUpperCase(); }
+    function escHtml(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+    function spawnConfetti() { confetti(); }
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function toast(msg, type = '') {
+      const t = document.createElement('div');
+      t.className = 'toast ' + (type);
+      t.textContent = msg;
+      document.getElementById('toast-container').appendChild(t);
+      setTimeout(() => t.remove(), 2800);
+    }
+
+    function showModal(title, body, btns) {
+      document.getElementById('modal-title').innerHTML = title;
+      document.getElementById('modal-body').innerHTML = body;
+      const bc = document.getElementById('modal-btns');
+      bc.innerHTML = '';
+      btns.forEach(b => {
+        const el = document.createElement('button');
+        el.className = 'btn ' + (b.cls || 'btn-ghost');
+        el.style.flex = '1';
+        el.innerHTML = b.label;
+        el.onclick = () => { closeModal(); b.action && b.action(); };
+        bc.appendChild(el);
+      });
+      document.getElementById('modal-overlay').classList.add('active');
+    }
+    function closeModal() { document.getElementById('modal-overlay').classList.remove('active'); }
+
+    function confetti() {
+      const colors = ['#ff2255', '#00eeff', '#ffe600', '#00ff88', '#bf5fff', '#ff8800', '#ffffff'];
+      for (let i = 0; i < 90; i++) {
+        const p = document.createElement('div');
+        p.className = 'confetti-p';
+        const size = [4, 8, 12][Math.floor(Math.random() * 3)];
+        p.style.cssText = `left:${Math.random() * 100}vw;width:${size}px;height:${size}px;background:${colors[Math.floor(Math.random() * colors.length)]};animation-duration:${Math.random() * 2.5 + 1.5}s;animation-delay:${Math.random() * 1.2}s;border-radius:0;image-rendering:pixelated;`;
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 5000);
+      }
+    }
+
+    // ══════════════════════════════════════════
+    // SETUP — PLAYERS
+    // ══════════════════════════════════════════
+    function renderPlayers() {
+      const list = document.getElementById('players-list');
+      list.innerHTML = '';
+      state.players.forEach((p, i) => {
+        const div = document.createElement('div');
+        div.className = 'player-item';
+        div.innerHTML = `
+      <div class="player-num">${i + 1}</div>
+      <input class="player-input" type="text" value="${p}" placeholder="Joueur ${i + 1}" maxlength="20" oninput="state.players[${i}]=this.value">
+      <button class="player-del" onclick="removePlayer(${i})">✕</button>`;
+        list.appendChild(div);
+      });
+      document.getElementById('btn-add-player').disabled = state.players.length >= 12;
+    }
+
+    function addPlayer() {
+      if (state.players.length >= 12) return;
+      state.players.push('');
+      renderPlayers();
+      const inputs = document.querySelectorAll('.player-input');
+      inputs[inputs.length - 1].focus();
+    }
+
+    function removePlayer(i) {
+      if (state.players.length <= 3) { toast('Minimum 3 joueurs !', 'warning'); return; }
+      state.players.splice(i, 1);
+      renderPlayers();
+      updateRolesInfo();
+    }
+
+    // ══════════════════════════════════════════
+    // SETUP — ROLES
+    // ══════════════════════════════════════════
+    function changeRole(type, delta) {
+      const n = state.players.length;
+      if (type === 'undercover') {
+        const next = state.numUndercover + delta;
+        if (next < 1 || next > Math.floor(n / 2)) return;
+        state.numUndercover = next;
+      } else {
+        const next = state.numMrWhite + delta;
+        if (next < 0 || next > 1) return;
+        state.numMrWhite = next;
+      }
+      updateRolesInfo();
+    }
+
+    function updateRolesInfo() {
+      document.getElementById('val-undercover').textContent = state.numUndercover;
+      document.getElementById('val-mrwhite').textContent = state.numMrWhite;
+      const n = state.players.length;
+      const special = state.numUndercover + state.numMrWhite;
+      const ok = special < n && special <= Math.floor(n / 2);
+      document.getElementById('roles-error').classList.toggle('show', !ok);
+      document.getElementById('roles-info').textContent = `${state.numUndercover} undercover · ${state.numMrWhite} mr white · ${n - special} civils`;
+    }
+
+    // ══════════════════════════════════════════
+    // SETUP — CATEGORIES
+    // ══════════════════════════════════════════
+    function renderCategoriesTo(containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      container.innerHTML = '';
+      Object.entries(DB).forEach(([groupName, subCats]) => {
+        const group = document.createElement('div');
+        group.className = 'cat-group';
+
+        const subCatKeys = Object.keys(subCats);
+        const allSelected = subCatKeys.every(c => state.selectedCats.has(c));
+
+        const header = document.createElement('div');
+        header.className = 'cat-group-header';
+        header.style.cursor = 'pointer';
+        header.style.display = 'flex';
+        header.style.justifyContent = 'space-between';
+        header.style.alignItems = 'center';
+        header.innerHTML = `<span>${groupName}</span><span style="font-size:1.2rem; opacity: 0.8">${allSelected ? '☑' : '☐'}</span>`;
+
+        header.onclick = () => {
+          const currentlyAll = subCatKeys.every(c => state.selectedCats.has(c));
+          if (currentlyAll) {
+            let toDelete = 0;
+            subCatKeys.forEach(c => { if (state.selectedCats.has(c)) toDelete++; });
+            if (state.selectedCats.size > toDelete) {
+              subCatKeys.forEach(c => state.selectedCats.delete(c));
+            } else {
+              toast('Au moins une catégorie !', 'warning');
+              return;
+            }
+          } else {
+            subCatKeys.forEach(c => state.selectedCats.add(c));
+          }
+          renderCategories();
+        };
+        group.appendChild(header);
+
+        const grid = document.createElement('div');
+        grid.className = 'cat-grid';
+
+        Object.keys(subCats).forEach(cat => {
+          const meta = CATEGORIES_META[cat] || { emoji: '🎯', color: '#888' };
+          const sel = state.selectedCats.has(cat);
+          const item = document.createElement('div');
+          item.className = 'cat-item' + (sel ? ' selected' : '');
+          item.innerHTML = `<div class="cat-check"><span class="cat-check-icon">✓</span></div><div class="cat-name">${meta.emoji} ${cat}</div>`;
+          item.onclick = () => {
+            toggleCat(cat, item);
+            renderCategories();
+          };
+          grid.appendChild(item);
+        });
+
+        group.appendChild(grid);
+        container.appendChild(group);
+      });
+    }
+
+    function renderCategories() {
+      renderCategoriesTo('categories-container');
+      renderCategoriesTo('ol-categories');
+    }
+
+    function toggleCat(cat, el) {
+      if (state.selectedCats.has(cat)) {
+        if (state.selectedCats.size <= 1) { toast('Au moins une catégorie !', 'warning'); return; }
+        state.selectedCats.delete(cat);
+        el.classList.remove('selected');
+      } else {
+        state.selectedCats.add(cat);
+        el.classList.add('selected');
+      }
+    }
+
+    function selectAllCats() { state.selectedCats = new Set(Object.values(DB).map(g => Object.keys(g)).flat()); renderCategories(); }
+    function selectNoCats() {
+      state.selectedCats = new Set([Object.keys(Object.values(DB)[0])[0]]);
+      renderCategories();
+      toast('Minimum 1 catégorie conservée', 'warning');
+    }
+
+    // ── Récupération intelligente des paires valides ───────────────────────
+    function getValidPairsFromSelectedCats() {
+      let validPairs = [];
+      for (const group of Object.values(DB)) {
+        for (const [catName, catPairs] of Object.entries(group)) {
+          if (!state.selectedCats.has(catName)) continue;
+          for (const pair of catPairs) {
+            validPairs.push(pair);
+          }
+        }
+      }
+      return validPairs;
+    }
+
+    // ══════════════════════════════════════════
+    // START GAME
+    // ══════════════════════════════════════════
+    function startGame() {
+      state.players = Array.from(document.querySelectorAll('.player-input')).map(i => i.value.trim() || `Joueur ${Array.from(document.querySelectorAll('.player-input')).indexOf(i) + 1}`);
+
+      if (state.players.length < 3) { toast('Il faut au moins 3 joueurs !', 'warning'); return; }
+      document.getElementById('cats-error').classList.remove('show');
+      document.getElementById('roles-error').classList.remove('show');
+
+      const n = state.players.length;
+      const special = state.numUndercover + state.numMrWhite;
+      if (special >= n || special > Math.floor(n / 2)) {
+        document.getElementById('roles-error').classList.add('show'); return;
+      }
+      if (state.selectedCats.size === 0) {
+        document.getElementById('cats-error').classList.add('show'); return;
+      }
+
+      const validPairs = getValidPairsFromSelectedCats();
+      if (validPairs.length === 0) {
+        document.getElementById('cats-error').classList.add('show');
+        toast('Aucune paire valide avec ces catégories', 'warning');
+        return;
+      }
+
+      const pair = pickSmartPair(validPairs);
+      const flip = Math.random() < .5;
+      state.civilWord = flip ? pair[0] : pair[1];
+      state.undercoverWord = flip ? pair[1] : pair[0];
+
+      // Assign roles
+      let names = shuffle([...state.players]);
+      const roles = [];
+      names.forEach((name, i) => {
+        let role, word;
+        if (i < state.numUndercover) { role = 'undercover'; word = state.undercoverWord; }
+        else if (i < state.numUndercover + state.numMrWhite) { role = 'mrwhite'; word = '???'; }
+        else { role = 'civil'; word = state.civilWord; }
+        roles.push({ name, role, word, alive: true });
+      });
+      state.roles = roles;
+      state.round = 1;
+      state.distIndex = 0;
+
+      renderDistribution();
+      showScreen('screen-distribution');
+    }
+
+    // ══════════════════════════════════════════
+    // DISTRIBUTION
+    // ══════════════════════════════════════════
+    function renderDistribution() {
+      const n = state.roles.length;
+      const prog = document.getElementById('dist-progress');
+      prog.innerHTML = '';
+      state.roles.forEach((_, i) => {
+        const d = document.createElement('div');
+        d.className = 'dist-dot' + (i < state.distIndex ? ' done' : i === state.distIndex ? ' current' : '');
+        prog.appendChild(d);
+      });
+
+      const p = state.roles[state.distIndex];
+      document.getElementById('dist-player-name').textContent = p.name;
+      document.getElementById('dist-avatar').textContent = initial(p.name);
+      document.getElementById('dist-round-pill').textContent = `JOUEUR ${state.distIndex + 1} / ${n}`;
+
+      const sc = document.getElementById('secret-card');
+      sc.classList.add('blurred');
+      const roleTag = document.getElementById('secret-role-tag');
+      const charEl = document.getElementById('secret-character');
+      charEl.className = 'secret-character';
+
+      roleTag.textContent = '🎭 TON PERSONNAGE';
+      if (p.role === 'mrwhite') {
+        charEl.textContent = '— Chut, tu ne connais pas le mot —';
+        charEl.classList.add('mrwhite');
+      } else {
+        charEl.textContent = p.word;
+      }
+
+      document.getElementById('reveal-actions').style.display = 'none';
+      document.getElementById('reveal-btn-wrap').style.display = 'block';
+    }
+
+    function doReveal() {
+      SFX.reveal();
+      document.getElementById('secret-card').classList.remove('blurred');
+      document.getElementById('reveal-actions').style.display = 'flex';
+      document.getElementById('reveal-btn-wrap').style.display = 'none';
+    }
+
+    function nextDist() {
+      SFX.pass();
+      state.distIndex++;
+      if (state.distIndex >= state.roles.length) {
+        startRound();
+      } else {
+        renderDistribution();
+      }
+    }
+
+    // ══════════════════════════════════════════
+    // CHRONO + TOUR DE PAROLE
+    // ══════════════════════════════════════════
+    let _chronoTimer = null;
+    let _chronoSec = 60;
+    const CHRONO_DURATION = 60;
+
+    function startRound() {
+      csStopChrono();
+      if (state.round === 1) SFX.gameStart();
+      const alive = state.roles.filter(r => r.alive);
+      state.speakingOrder = shuffle(alive.map(r => r.name));
+      state.currentSpeaker = 0;
+      renderGameScreen();
+      showScreen('screen-game');
+    }
+
+    function renderGameScreen() {
+      csStopChrono();
+      document.getElementById('game-round-badge').textContent = `TOUR ${state.round}`;
+      const alive = state.roles.filter(r => r.alive);
+      document.getElementById('game-alive-count').textContent = `${alive.length} joueurs`;
+      document.getElementById('end-of-round-wrap').style.display = 'none';
+
+      const idx = state.currentSpeaker;
+      const name = state.speakingOrder[idx] || '';
+
+      document.getElementById('cs-name').textContent = name;
+      csResetChrono();
+
+      const prog = document.getElementById('cs-progress');
+      prog.innerHTML = state.speakingOrder.map((n, i) =>
+        `<div class="cs-dot ${i < idx ? 'done' : i === idx ? 'current' : ''}" title="${n}"></div>`
+      ).join('');
+
+      const list = document.getElementById('speaking-list');
+      list.innerHTML = state.speakingOrder.map((n, i) => {
+        const cls = i < idx ? 's-done' : i === idx ? 's-current' : '';
+        const tag = i < idx ? '✅' : i === idx ? '🎤' : '⏳';
+        return `<div class="speaking-item ${cls}">
+      <div class="speaking-num">${i + 1}</div>
+      <div class="speaking-name">${escHtml(n)}</div>
+      <div class="speaking-tag">${tag}</div>
+    </div>`;
+      }).join('');
+    }
+
+    let _csDelayTimer = null;
+    function csResetChrono() {
+      if (_chronoTimer) clearInterval(_chronoTimer);
+      clearTimeout(_csDelayTimer);
+      _chronoSec = CHRONO_DURATION;
+      document.getElementById('cs-time').textContent = '60';
+      document.getElementById('cs-time').className = 'cs-time';
+      const bar = document.getElementById('cs-ring-bar');
+      bar.style.strokeDashoffset = '0';
+      bar.setAttribute('class', 'cs-ring-bar');
+
+      if (state.round === 1 && state.currentSpeaker === 0) {
+        document.getElementById('cs-start-wrap').style.display = 'block';
+        document.getElementById('cs-pass-wrap').style.display = 'none';
+      } else {
+        document.getElementById('cs-start-wrap').style.display = 'none';
+        document.getElementById('cs-pass-wrap').style.display = 'none';
+        _csDelayTimer = setTimeout(csStart, 3000);
+      }
+    }
+
+    function csStart() {
+      SFX.start();
+      document.getElementById('cs-start-wrap').style.display = 'none';
+      document.getElementById('cs-pass-wrap').style.display = 'block';
+      if (_chronoTimer) clearInterval(_chronoTimer);
+      _chronoTimer = setInterval(csTickChrono, 1000);
+      csTickChrono();
+    }
+
+    function csTickChrono() {
+      _chronoSec--;
+      if (_chronoSec < 0) { _chronoSec = 0; }
+      const timeEl = document.getElementById('cs-time');
+      const bar = document.getElementById('cs-ring-bar');
+      const ratio = _chronoSec / CHRONO_DURATION;
+      const circ = 2 * Math.PI * 34;
+      bar.style.strokeDashoffset = circ * (1 - ratio);
+
+      timeEl.textContent = _chronoSec;
+      if (_chronoSec <= 10) {
+        timeEl.className = 'cs-time danger';
+        bar.setAttribute('class', 'cs-ring-bar danger');
+        SFX.tickWarn();
+      } else if (_chronoSec <= 20) {
+        timeEl.className = 'cs-time warn';
+        bar.setAttribute('class', 'cs-ring-bar warn');
+        SFX.tick();
+      }
+      if (_chronoSec === 0) {
+        csStopChrono();
+        SFX.timesUp();
+        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+        toast('⏰ Temps écoulé !', 'warning');
+      }
+    }
+
+    function csStopChrono() {
+      if (_chronoTimer) { clearInterval(_chronoTimer); _chronoTimer = null; }
+    }
+
+    function csPass() {
+      SFX.pass();
+      csStopChrono();
+      state.currentSpeaker++;
+      if (state.currentSpeaker >= state.speakingOrder.length) {
+        renderGameScreen();
+        document.getElementById('cs-start-wrap').style.display = 'none';
+        document.getElementById('cs-pass-wrap').style.display = 'none';
+        document.getElementById('cs-name').textContent = '✅ Tour terminé !';
+        document.getElementById('cs-progress').querySelectorAll('.cs-dot').forEach(d => d.className = 'cs-dot done');
+        document.getElementById('end-of-round-wrap').style.display = 'block';
+        SFX.roundEnd();
+      } else {
+        renderGameScreen();
+      }
+    }
+
+    function skipVote() {
+      SFX.click();
+      state.round++;
+      startRound();
+    }
+
+    function goToVote() {
+      SFX.vote();
+      renderVoteScreen();
+      showScreen('screen-vote');
+    }
+
+    function backToGame() {
+      renderGameScreen();
+      showScreen('screen-game');
+    }
+
+    // ══════════════════════════════════════════
+    // VOTE
+    // ══════════════════════════════════════════
+    let selectedVote = null;
+    function renderVoteScreen() {
+      selectedVote = null;
+      document.getElementById('vote-title-label').textContent = 'VOTE';
+      document.getElementById('vote-subtitle').textContent = `Tour ${state.round} · Qui est l'imposteur ?`;
+      document.getElementById('vote-error').classList.remove('show');
+      const alive = state.roles.filter(r => r.alive);
+      const list = document.getElementById('vote-list');
+      list.innerHTML = '';
+      alive.forEach(p => {
+        const item = document.createElement('div');
+        item.className = 'vote-item';
+        item.dataset.name = p.name;
+        item.innerHTML = `<div class="vote-name">${escHtml(p.name)}</div><div class="vote-circle"></div>`;
+        item.onclick = () => {
+          SFX.vote();
+          document.querySelectorAll('.vote-item').forEach(i => { i.classList.remove('selected'); i.querySelector('.vote-circle').textContent = ''; });
+          item.classList.add('selected');
+          selectedVote = p.name;
+          item.querySelector('.vote-circle').textContent = '✓';
+        };
+        list.appendChild(item);
+      });
+    }
+
+    function confirmVote() {
+      if (!selectedVote) {
+        SFX.error();
+        document.getElementById('vote-error').classList.add('show');
+        return;
+      }
+      SFX.voteConfirm();
+      const player = state.roles.find(r => r.name === selectedVote);
+      eliminatePlayer(player);
+    }
+
+    // ══════════════════════════════════════════
+    // ELIMINATION
+    // ══════════════════════════════════════════
+    function eliminatePlayer(player) {
+      player.alive = false;
+      state.votedOut = player;
+
+      const splash = document.getElementById('elim-splash');
+      splash.className = 'elim-splash ' + player.role;
+      document.getElementById('elim-emoji').textContent = player.role === 'undercover' ? '🎭' : player.role === 'mrwhite' ? '🤍' : '😇';
+      document.getElementById('elim-name').textContent = player.name;
+
+      const roleLabels = { civil: '⚪ CIVIL', undercover: '🔴 UNDERCOVER', mrwhite: '⬜ MR WHITE' };
+      document.getElementById('elim-role').textContent = roleLabels[player.role] || player.role.toUpperCase();
+
+      if (player.role === 'mrwhite') {
+        document.getElementById('elim-word').innerHTML = 'Il ne connaissait pas le mot...';
+      } else {
+        document.getElementById('elim-word').innerHTML = `Son personnage : <span>${player.word}</span>`;
+      }
+
+      const info = document.getElementById('elim-info');
+      const alive = state.roles.filter(r => r.alive);
+      const undercoverAlive = alive.filter(r => r.role === 'undercover').length;
+      info.innerHTML = `<span>👥</span><span>Joueurs restants : ${alive.length} · Imposteurs restants : ${undercoverAlive}</span>`;
+
+      const continueBtn = document.getElementById('btn-elim-continue');
+
+      if (player.role === 'mrwhite') {
+        continueBtn.textContent = '🎯 Mr White devine...';
+        continueBtn.onclick = () => {
+          document.getElementById('mrw-player-name').textContent = player.name;
+          document.getElementById('mrw-input').value = '';
+          showScreen('screen-mrwhite');
+        };
+        showScreen('screen-elimination');
+        return;
+      }
+
+      const winResult = checkWinConditions();
+      if (winResult) {
+        continueBtn.textContent = 'Voir le résultat 🏆';
+        continueBtn.onclick = () => showVictory(winResult);
+      } else {
+        continueBtn.textContent = `Tour ${state.round + 1} →`;
+        continueBtn.onclick = () => { state.round++; startRound(); };
+      }
+
+      if (player.role === 'undercover' || player.role === 'mrwhite') SFX.elimUnder();
+      else SFX.elimCivil();
+      flashScreen(player.role === 'undercover' ? '#ff2255' : player.role === 'mrwhite' ? '#ffffff' : '#00ff88');
+      showScreen('screen-elimination');
+    }
+
+    // ══════════════════════════════════════════
+    // WIN CONDITIONS
+    // ══════════════════════════════════════════
+    function checkWinConditions() {
+      const alive = state.roles.filter(r => r.alive);
+      const civils = alive.filter(r => r.role === 'civil');
+      const undercovers = alive.filter(r => r.role === 'undercover');
+      const mrwhites = alive.filter(r => r.role === 'mrwhite');
+
+      if (undercovers.length === 0 && mrwhites.length === 0) {
+        return { winner: 'civil', reason: 'Tous les imposteurs ont été éliminés !' };
+      }
+      if (undercovers.length >= civils.length) {
+        return { winner: 'undercover', reason: 'Les Imposteurs ont pris le contrôle !' };
+      }
+      if (alive.length <= 3 && undercovers.length >= 1) {
+        if (mrwhites.length === 0) {
+          return { winner: 'undercover', reason: 'Trop peu de civils restants !' };
+        }
+      }
+      return null;
+    }
+
+    // ══════════════════════════════════════════
+    // VICTORY
+    // ══════════════════════════════════════════
+    function showVictory(result) {
+      const vt = document.getElementById('v-title');
+      const ve = document.getElementById('v-emoji');
+      const vs = document.getElementById('v-sub');
+      vt.className = 'victory-title ' + result.winner;
+
+      if (result.winner === 'civil') {
+        ve.textContent = '🎉'; vt.textContent = 'CIVILS GAGNENT !';
+      } else if (result.winner === 'undercover') {
+        ve.textContent = '😈'; vt.textContent = 'UNDERCOVERS GAGNENT !';
+      } else {
+        ve.textContent = '🤍'; vt.textContent = 'MR WHITE GAGNE !';
+      }
+      vs.textContent = result.reason;
+
+      document.getElementById('v-civil-word').textContent = state.civilWord;
+      document.getElementById('v-under-word').textContent = state.undercoverWord;
+
+      const recap = document.getElementById('recap-list');
+      recap.innerHTML = '';
+      state.roles.forEach(p => {
+        const item = document.createElement('div');
+        item.className = 'recap-item';
+        const badge = p.role === 'civil' ? 'badge-civil' : p.role === 'undercover' ? 'badge-undercover' : 'badge-mrwhite';
+        const roleLabel = p.role === 'civil' ? 'Civil' : p.role === 'undercover' ? 'Undercover' : 'Mr White';
+        item.innerHTML = `
+      <div>
+        <div class="recap-name">${p.name}</div>
+        <div class="recap-word">${p.word || "—"}</div>
+      </div>
+      <span class="badge ${badge}">${roleLabel}</span>`;
+        recap.appendChild(item);
+      });
+
+      if (result.winner === 'civil') { SFX.victory(); spawnConfetti(); flashScreen('#00ff88', 400); }
+      else if (result.winner === 'mrwhite') { SFX.victory(); flashScreen('#ffffff', 300); }
+      else { SFX.defeat(); flashScreen('#ff2255', 400); }
+
+      document.getElementById('victory-btns-online').style.display = 'none';
+      document.getElementById('victory-btns-offline').style.display = 'flex';
+      showScreen('screen-victory');
+    }
+
+    // ══════════════════════════════════════════
+    // CONFIRM END & RULES
+    // ══════════════════════════════════════════
+    function confirmEnd() {
+      showModal('⏹ Arrêter ?', 'Voulez-vous vraiment mettre fin à la partie en cours ?', [
+        { label: 'Annuler', cls: 'btn-ghost' },
+        { label: 'Oui, terminer', cls: 'btn-danger', action: () => showScreen('screen-home') },
+      ]);
+    }
+
+    function showRules() {
+      showModal('📖 Règles', `
+    <div style="font-size:.88rem;line-height:1.8;color:var(--text2)">
+      <b style="color:var(--text)">But du jeu :</b><br>
+      Les <span style="color:var(--g)">Civils</span> doivent débusquer les imposteurs.<br>
+      Les <span style="color:var(--r)">Imposteurs</span> cherchent à se fondre dans la masse.<br>
+      <b style="color:#fff">Mr White</b> ne connaît pas le mot !<br><br>
+      <b style="color:var(--text)">Déroulement :</b><br>
+      1. Chaque joueur reçoit un personnage secret<br>
+      2. À tour de rôle, donnez un indice <b>sans nommer</b> votre perso<br>
+      3. Vote pour éliminer le plus suspect<br>
+      4. Répétez jusqu'à la victoire !<br><br>
+      <b style="color:var(--text)">Victoire Civils :</b> Éliminer tous les imposteurs<br>
+      <b style="color:var(--r)">Victoire Undercover :</b> Être en majorité<br>
+      <b style="color:#fff">Victoire Mr White :</b> Deviner le mot civil quand éliminé
+    </div>`, [
+        { label: 'Compris !', cls: 'btn-primary' },
+      ]);
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // MODE EN LIGNE — Firebase Realtime Database
+    // ══════════════════════════════════════════════════════════════════════
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDRG5M9RLk-C87WxOPkSIZIQXo66kIuBRo",
+      authDomain: "undercover-3b721.firebaseapp.com",
+      databaseURL: "https://undercover-3b721-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "undercover-3b721",
+      storageBucket: "undercover-3b721.firebasestorage.app",
+      messagingSenderId: "741841085082",
+      appId: "1:741841085082:web:16ee0b9d41f1cf14c2f523"
+    };
+
+    let _fbApp = null;
+    let _fbDb = null;
+
+    function fbGetDb() {
+      if (_fbDb) return _fbDb;
+      if (typeof firebase === 'undefined') {
+        throw new Error('Firebase SDK non chargé — vérifiez votre connexion internet');
+      }
+      try {
+        if (firebase.apps && firebase.apps.length > 0) {
+          _fbApp = firebase.apps[0];
+        } else {
+          _fbApp = firebase.initializeApp(FIREBASE_CONFIG);
+        }
+        _fbDb = firebase.database();
+        return _fbDb;
+      } catch (e) {
+        _fbApp = null; _fbDb = null;
+        throw new Error('Erreur init Firebase : ' + e.message);
+      }
+    }
+
+    async function olRead(code) {
+      try {
+        const db = fbGetDb();
+        const snap = await db.ref('rooms/' + code).once('value');
+        return snap.val();
+      } catch (e) {
+        console.error('olRead error', e);
+        return null;
+      }
+    }
+
+    async function olWrite(code, data) {
+      try {
+        const db = fbGetDb();
+        data.ts = Date.now();
+        await db.ref('rooms/' + code).set(data);
+        return true;
+      } catch (e) {
+        console.error('olWrite error', e);
+        return false;
+      }
+    }
+
+    async function olDelete(code) {
+      try {
+        const db = fbGetDb();
+        await db.ref('rooms/' + code).remove();
+      } catch (e) { console.error('olDelete error', e); }
+    }
+
+    function olGenCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      return Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+    }
+
+    const OL = {
+      roomCode: null,
+      _lastElimTarget: -99,
+      _passLocked: false,
+      myName: null,
+      isHost: false,
+      myIndex: -1,
+      pollTimer: null,
+      voteSubmitted: false,
+      numUndercover: 1,
+      numMrWhite: 0,
+      _elimTarget: -1,
+    };
+
+    async function olCreateRoom() {
+      const btn = (typeof event !== 'undefined' && event && event.currentTarget) ? event.currentTarget : document.querySelector('.mc-on');
+      const origHTML = btn ? btn.innerHTML : '';
+      if (btn) { btn.innerHTML = '<span style="opacity:.6">⏳ Connexion…</span>'; btn.style.pointerEvents = 'none'; }
+
+      try {
+        fbGetDb();
+      } catch (e) {
+        if (btn) { btn.innerHTML = origHTML; btn.style.pointerEvents = ''; }
+        showModal('❌ Erreur de connexion',
+          `<div style="font-size:.85rem;color:var(--text2);line-height:1.8">${escHtml(e.message)}<br><br>Vérifie ta connexion internet et ta config Firebase.</div>`,
+          [{ label: 'OK', cls: 'btn-primary' }]);
+        return;
+      }
+
+      const code = olGenCode();
+      const hostName = 'Hôte';
+      const room = {
+        code, phase: 'lobby',
+        players: [{ name: hostName, ready: false, voted: false, vote: null, alive: true }],
+        numUndercover: 1, numMrWhite: 0,
+        assignments: [], civilWord: '', undercoverWord: '',
+        round: 1, speakingOrder: [], speakerIdx: 0, elimTarget: -1,
+        winner: null, ts: Date.now()
+      };
+
+      const ok = await olWrite(code, room);
+      if (btn) { btn.innerHTML = origHTML; btn.style.pointerEvents = ''; }
+
+      if (!ok) {
+        showModal('❌ Impossible de créer la room',
+          '<div style="font-size:.85rem;color:var(--text2);line-height:1.8">Erreur Firebase.<br>Vérifie ta connexion et les règles de ta base de données.</div>',
+          [{ label: 'OK', cls: 'btn-primary' }]);
+        return;
+      }
+
+      OL.roomCode = code;
+      OL.myName = hostName;
+      OL.isHost = true;
+      OL.myIndex = 0;
+      OL.numUndercover = 1;
+      OL.numMrWhite = 0;
+      OL.voteSubmitted = false;
+
+      document.getElementById('ol-room-code').textContent = code;
+      document.getElementById('ol-game-roomlabel').textContent = 'Room ' + code;
+      SFX.connect();
+      renderOlCategories();
+      showScreen('screen-ol-host');
+      olStartPoll();
+    }
+
+    function olCopyCode() {
+      const code = OL.roomCode;
+      navigator.clipboard.writeText(code).catch(() => { });
+      toast('📋 Code copié : ' + code, 'success');
+    }
+
+    function olChangeRole(role, delta) {
+      if (role === 'undercover') OL.numUndercover = Math.max(1, OL.numUndercover + delta);
+      if (role === 'mrwhite') OL.numMrWhite = Math.max(0, OL.numMrWhite + delta);
+      document.getElementById('ol-val-uc').textContent = OL.numUndercover;
+      document.getElementById('ol-val-mw').textContent = OL.numMrWhite;
+    }
+
+    function renderOlCategories() {
+      renderCategoriesTo('ol-categories');
+    }
+
+    async function olJoin() {
+      const name = document.getElementById('ol-join-name').value.trim();
+      const code = document.getElementById('ol-join-code').value.trim().toUpperCase();
+      const errEl = document.getElementById('ol-join-err');
+      errEl.classList.remove('show');
+
+      if (!name) { errEl.textContent = '❌ Entre ton prénom.'; errEl.classList.add('show'); return; }
+      if (code.length !== 4) { errEl.textContent = '❌ Code de 4 caractères.'; errEl.classList.add('show'); return; }
+
+      try { fbGetDb(); } catch (e) {
+        errEl.textContent = '❌ Pas de connexion Firebase — vérifie internet.';
+        errEl.classList.add('show'); return;
+      }
+
+      const joinBtn = document.querySelector('#screen-ol-join .btn-primary');
+      const origTxt = joinBtn ? joinBtn.textContent : '';
+      if (joinBtn) { joinBtn.textContent = '⏳ Connexion…'; joinBtn.disabled = true; }
+
+      const room = await olRead(code);
+
+      if (joinBtn) { joinBtn.textContent = origTxt; joinBtn.disabled = false; }
+
+      if (!room) {
+        errEl.textContent = '❌ Room introuvable — vérifie le code.';
+        errEl.classList.add('show'); return;
+      }
+      if (room.phase !== 'lobby') {
+        errEl.textContent = '❌ La partie a déjà commencé.';
+        errEl.classList.add('show'); return;
+      }
+      if (room.players.length >= 12) {
+        errEl.textContent = '❌ Room pleine (max 12 joueurs).';
+        errEl.classList.add('show'); return;
+      }
+
+      const idx = room.players.length;
+      room.players.push({ name, ready: false, voted: false, vote: null, alive: true });
+      const ok = await olWrite(code, room);
+      if (!ok) {
+        errEl.textContent = '❌ Erreur de connexion. Réessaie.';
+        errEl.classList.add('show'); return;
+      }
+
+      OL.roomCode = code;
+      OL.myName = name;
+      OL.isHost = false;
+      OL.myIndex = idx;
+      OL.voteSubmitted = false;
+
+      document.getElementById('ol-game-roomlabel').textContent = 'Room ' + code;
+      SFX.connect();
+      showScreen('screen-ol-wait');
+      olStartPoll();
+    }
+
+    async function olLeave() {
+      olStopPoll();
+      if (typeof _chronoTimer !== 'undefined' && _chronoTimer) { clearInterval(_chronoTimer); _chronoTimer = null; }
+      if (_olChronoTimer) { clearInterval(_olChronoTimer); _olChronoTimer = null; }
+      if (OL.isHost && OL.roomCode) { await olDelete(OL.roomCode); }
+      OL.roomCode = null; OL.myName = null; OL.isHost = false; OL.myIndex = -1;
+      OL.voteSubmitted = false; _pollFailCount = 0; _olSelectedVote = -1;
+      showScreen('screen-mode');
+    }
+
+    function olStartPoll() { olStopPoll(); OL.pollTimer = setInterval(olPoll, 1000); olPoll(); }
+    function olStopPoll() { if (OL.pollTimer) { clearInterval(OL.pollTimer); OL.pollTimer = null; } }
+
+    let _pollFailCount = 0;
+    async function olPoll() {
+      if (!OL.roomCode) return;
+      const room = await olRead(OL.roomCode);
+      if (!room) {
+        _pollFailCount++;
+        if (_pollFailCount >= 3) {
+          olStopPoll();
+          const activeScreen = document.querySelector('.screen.active');
+          const curId = activeScreen ? activeScreen.id : '';
+          if (!['screen-victory', 'screen-home', 'screen-mode'].includes(curId)) {
+            toast('❌ Connexion perdue — retour au menu');
+            setTimeout(() => showScreen('screen-mode'), 1500);
+          }
+        }
+        return;
+      }
+      _pollFailCount = 0;
+
+      const activeScreen = document.querySelector('.screen.active');
+      const curId = activeScreen ? activeScreen.id : '';
+
+      if (room.phase === 'lobby') {
+        if (curId === 'screen-ol-host') {
+          olRenderHostLobby(room);
+        } else if (curId === 'screen-ol-wait') {
+          olRenderWaitLobby(room);
+        } else if (!['screen-ol-host', 'screen-ol-wait'].includes(curId)) {
+          showScreen('screen-ol-wait');
+          olRenderWaitLobby(room);
+        }
+      }
+      else if (room.phase === 'card') {
+        if (curId !== 'screen-ol-card') {
+          olShowMyCard(room);
+        }
+        if (room.players.every(p => p.ready) && OL.isHost) {
+          room.phase = 'talk';
+          room.speakerIdx = 0;
+          room.ts = Date.now();
+          await olWrite(OL.roomCode, room);
+        }
+      }
+      else if (['talk', 'vote', 'endofturn'].includes(room.phase)) {
+        if (curId !== 'screen-ol-game') {
+          showScreen('screen-ol-game');
+        }
+        olRenderGame(room);
+      }
+      else if (room.phase === 'elim') {
+        if (curId !== 'screen-elimination' || OL._lastElimTarget !== room.elimTarget) {
+          OL._lastElimTarget = room.elimTarget;
+          olShowElim(room);
+        }
+      }
+      else if (room.phase === 'mrwhite') {
+        if (OL.myIndex === room.mrwhiteIdx && curId !== 'screen-mrwhite') {
+          document.getElementById('mrw-player-name').textContent = room.players[room.mrwhiteIdx].name;
+          document.getElementById('mrw-input').value = '';
+          showScreen('screen-mrwhite');
+        }
+      }
+      else if (room.phase === 'victory') {
+        if (curId !== 'screen-victory') olShowVictory(room);
+      }
+    }
+
+    function olRenderHostLobby(room) {
+      document.getElementById('ol-host-count').textContent = room.players.length + ' connecté' + (room.players.length > 1 ? 's' : '');
+      document.getElementById('ol-host-players').innerHTML = room.players.map((p, i) => `
+    <div class="ol-player-row">
+      <div class="ol-dot green${i > 0 ? ' pulse' : ''}"></div>
+      <div style="flex:1;font-weight:900">${escHtml(p.name)}</div>
+      <div style="font-size:.72rem;color:var(--text2)">${i === 0 ? 'Hôte' : 'Joueur'}</div>
+    </div>`).join('');
+    }
+
+    function olRenderWaitLobby(room) {
+      document.getElementById('ol-wait-players').innerHTML = room.players.map((p, i) => `
+    <div class="ol-player-row">
+      <div class="ol-dot green"></div>
+      <div style="flex:1;font-weight:900">${escHtml(p.name)}</div>
+      <div style="font-size:.72rem;color:var(--text2)">${i === 0 ? 'Hôte' : 'Joueur'}</div>
+    </div>`).join('');
+    }
+
+    async function olHostStart() {
+      const startBtn = document.querySelector('#screen-ol-host .btn-primary');
+      if (startBtn) { startBtn.textContent = '⏳ Lancement…'; startBtn.disabled = true; }
+
+      const room = await olRead(OL.roomCode);
+      if (!room) {
+        if (startBtn) { startBtn.textContent = '🚀 LANCER LA PARTIE'; startBtn.disabled = false; }
+        toast('❌ Impossible de lire la room. Réessaie.'); return;
+      }
+      const n = room.players.length;
+
+      const errEl = document.getElementById('ol-start-err');
+      if (n < 3) {
+        errEl.textContent = '❌ Minimum 3 joueurs.';
+        errEl.classList.add('show');
+        if (startBtn) { startBtn.textContent = '🚀 LANCER LA PARTIE'; startBtn.disabled = false; }
+        return;
+      }
+      errEl.classList.remove('show');
+
+      const special = OL.numUndercover + OL.numMrWhite;
+      const roleErr = document.getElementById('ol-roles-err');
+      if (special >= n - 1) {
+        roleErr.classList.add('show');
+        if (startBtn) { startBtn.textContent = '🚀 LANCER LA PARTIE'; startBtn.disabled = false; }
+        return;
+      }
+      roleErr.classList.remove('show');
+
+      const validPairs = getValidPairsFromSelectedCats();
+      if (!validPairs.length) {
+        toast('❌ Sélectionne plus de catégories (aucune paire valide)');
+        if (startBtn) { startBtn.textContent = '🚀 LANCER LA PARTIE'; startBtn.disabled = false; }
+        return;
+      }
+
+      const pair = pickSmartPair(validPairs);
+      const flip = Math.random() < .5;
+      const civilWord = flip ? pair[0] : pair[1];
+      const undercoverWord = flip ? pair[1] : pair[0];
+
+      const order = [...Array(n).keys()].sort(() => Math.random() - .5);
+      const assignments = new Array(n);
+      order.forEach((pi, pos) => {
+        let role, word;
+        if (pos < OL.numUndercover) { role = 'undercover'; word = undercoverWord; }
+        else if (pos < OL.numUndercover + OL.numMrWhite) { role = 'mrwhite'; word = null; }
+        else { role = 'civil'; word = civilWord; }
+        assignments[pi] = { role, word };
+      });
+
+      const speakingOrder = [...Array(n).keys()].sort(() => Math.random() - .5);
+
+      room.phase = 'card';
+      room.speakerIdx = 0;
+      room.assignments = assignments;
+      room.civilWord = civilWord;
+      room.undercoverWord = undercoverWord;
+      room.speakingOrder = speakingOrder;
+      room.round = 1;
+      room.numUndercover = OL.numUndercover;
+      room.numMrWhite = OL.numMrWhite;
+      room.elimTarget = -1;
+      room.players = room.players.map((p, i) => ({ ...p, alive: true, ready: false, voted: false, vote: null }));
+
+      const ok = await olWrite(OL.roomCode, room);
+      if (startBtn) { startBtn.textContent = '🚀 LANCER LA PARTIE'; startBtn.disabled = false; }
+      if (!ok) {
+        toast('❌ Erreur Firebase — réessaie');
+      }
+    }
+
+    function olShowMyCard(room) {
+      const me = room.players[OL.myIndex];
+      const asgn = room.assignments[OL.myIndex];
+      document.getElementById('ol-card-avatar').textContent = me.name[0].toUpperCase();
+      document.getElementById('ol-card-pname').textContent = me.name;
+      const charEl = document.getElementById('ol-secret-char');
+      if (asgn.role === 'mrwhite') {
+        charEl.textContent = '— Tu ne connais pas le personnage. Bluff ! —';
+        charEl.className = 'secret-character mrwhite word-revealed';
+      } else {
+        charEl.textContent = asgn.word;
+        charEl.className = 'secret-character word-revealed';
+      }
+      document.getElementById('ol-secret-card').classList.add('blurred');
+      document.getElementById('ol-reveal-actions').style.display = 'none';
+      document.getElementById('ol-reveal-btn-wrap').style.display = 'block';
+      showScreen('screen-ol-card');
+    }
+
+    function olRevealCard() {
+      SFX.reveal();
+      document.getElementById('ol-secret-card').classList.remove('blurred');
+      document.getElementById('ol-reveal-btn-wrap').style.display = 'none';
+      document.getElementById('ol-reveal-actions').style.display = 'flex';
+    }
+
+    async function olCardDone() {
+      let room = await olRead(OL.roomCode);
+      if (!room) return;
+
+      if (room.players[OL.myIndex].ready) {
+        if (room.phase === 'talk') { showScreen('screen-ol-game'); olPoll(); }
+        return;
+      }
+
+      room.players[OL.myIndex].ready = true;
+      const allReady = room.players.every(p => p.ready);
+
+      if (allReady && room.phase === 'card') {
+        room.phase = 'talk';
+        room.speakerIdx = 0;
+        room.ts = Date.now();
+        await olWrite(OL.roomCode, room);
+        SFX.gameStart();
+        showScreen('screen-ol-game');
+        olPoll();
+      } else {
+        await olWrite(OL.roomCode, room);
+        if (room.phase === 'talk') {
+          SFX.gameStart();
+          showScreen('screen-ol-game');
+          olPoll();
+        } else {
+          SFX.pass();
+          toast('✅ En attente des autres…', 'success');
+        }
+      }
+    }
+
+    let _olChronoTimer = null;
+    let _olChronoSec = 60;
+
+    function olCsResetChrono() {
+      if (_olChronoTimer) clearInterval(_olChronoTimer);
+      _olChronoTimer = null;
+      _olChronoSec = 60;
+      const timeEl = document.getElementById('ol-cs-time');
+      const bar = document.getElementById('ol-cs-ring-bar');
+      if (timeEl) { timeEl.textContent = '60'; timeEl.className = 'cs-time'; }
+      if (bar) { bar.setAttribute('class', 'cs-ring-bar'); bar.style.strokeDashoffset = '0'; }
+    }
+
+    function olCsStart() {
+      if (OL._passLocked) return;
+      OL._passLocked = false;
+      SFX.start();
+      document.getElementById('ol-cs-start-wrap').style.display = 'none';
+      document.getElementById('ol-cs-pass-wrap').style.display = 'block';
+      if (_olChronoTimer) clearInterval(_olChronoTimer);
+      _olChronoTimer = setInterval(olCsTick, 1000);
+      olCsTick();
+    }
+
+    function olCsTick() {
+      const elapsed = Math.floor((Date.now() - (OL._turnStartTs || Date.now())) / 1000);
+      _olChronoSec = Math.max(0, 60 - elapsed);
+      const timeEl = document.getElementById('ol-cs-time');
+      const bar = document.getElementById('ol-cs-ring-bar');
+      if (!timeEl) return;
+      const circ = 2 * Math.PI * 34;
+      const ratio = _olChronoSec / 60;
+      bar.style.strokeDashoffset = circ * (1 - ratio);
+      timeEl.textContent = _olChronoSec;
+      if (_olChronoSec <= 10) {
+        timeEl.className = 'cs-time danger';
+        bar.setAttribute('class', 'cs-ring-bar danger');
+        SFX.tickWarn();
+      } else if (_olChronoSec <= 20) {
+        timeEl.className = 'cs-time warn';
+        bar.setAttribute('class', 'cs-ring-bar warn');
+        SFX.tick();
+      } else {
+        timeEl.className = 'cs-time';
+        bar.setAttribute('class', 'cs-ring-bar');
+      }
+      if (_olChronoSec === 0) {
+        if (_olChronoTimer) { clearInterval(_olChronoTimer); _olChronoTimer = null; }
+        SFX.timesUp();
+        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+        toast('⏰ Temps écoulé !', 'warning');
+      }
+    }
+
+    async function olCsPass() {
+      if (OL._passLocked) return;
+      OL._passLocked = true;
+      SFX.pass();
+      if (_olChronoTimer) { clearInterval(_olChronoTimer); _olChronoTimer = null; }
+      document.getElementById('ol-cs-pass-wrap').style.display = 'none';
+      const room = await olRead(OL.roomCode);
+      if (!room) { OL._passLocked = false; return; }
+      const aliveOrder = room.speakingOrder.filter(i => room.players[i].alive);
+      const currentPIdx = aliveOrder[room.speakerIdx || 0];
+      if (currentPIdx !== OL.myIndex) { OL._passLocked = false; return; }
+      room.speakerIdx = (room.speakerIdx || 0) + 1;
+      if (room.speakerIdx >= aliveOrder.length) {
+        room.phase = 'endofturn';
+      }
+      room.ts = Date.now();
+      await olWrite(OL.roomCode, room);
+      OL._passLocked = false;
+    }
+
+    async function olSkipVote() {
+      if (_olChronoTimer) { clearInterval(_olChronoTimer); _olChronoTimer = null; }
+      _olSelectedVote = -1;
+      OL._elimTarget = -1;
+      OL._passLocked = false;
+      const room = await olRead(OL.roomCode);
+      if (!room) return;
+      room.phase = 'talk';
+      room.speakerIdx = 0;
+      room.round++;
+      room.players = room.players.map(p => ({ ...p, voted: false, vote: null }));
+      room.ts = Date.now();
+      await olWrite(OL.roomCode, room);
+    }
+
+    function olRenderGame(room) {
+      const alive = room.players.map((p, i) => ({ ...p, idx: i })).filter(p => p.alive);
+      document.getElementById('ol-round-badge').textContent = 'TOUR ' + room.round;
+      document.getElementById('ol-alive-count').textContent = alive.length + ' joueurs';
+      document.getElementById('ol-game-sync').textContent = 'En ligne · Room ' + OL.roomCode;
+
+      if (room.phase === 'talk') {
+        document.getElementById('ol-phase-talk').style.display = 'block';
+        document.getElementById('ol-phase-vote').style.display = 'none';
+        document.getElementById('ol-end-of-round').style.display = 'none';
+        olRenderTalk(room, alive);
+      }
+      else if (room.phase === 'endofturn') {
+        document.getElementById('ol-phase-talk').style.display = 'block';
+        document.getElementById('ol-phase-vote').style.display = 'none';
+        document.getElementById('ol-end-of-round').style.display = 'block';
+        document.getElementById('ol-cs-start-wrap').style.display = 'none';
+        document.getElementById('ol-cs-pass-wrap').style.display = 'none';
+        document.getElementById('ol-cs-name').textContent = '✅ Tour terminé !';
+        document.getElementById('ol-host-eor-btns').style.display = OL.isHost ? 'flex' : 'none';
+        document.getElementById('ol-eor-sub').textContent = OL.isHost ? 'Voulez-vous voter ?' : "En attente de l'hôte…";
+        document.querySelectorAll('#ol-cs-progress .cs-dot').forEach(d => d.className = 'cs-dot done');
+        olRenderSpeakingList(room);
+      }
+      else if (room.phase === 'vote') {
+        document.getElementById('ol-phase-talk').style.display = 'none';
+        document.getElementById('ol-phase-vote').style.display = 'block';
+        olRenderVote(room, alive);
+      }
+    }
+
+    function olRenderTalk(room, alive) {
+      const speakerIdx = room.speakerIdx || 0;
+      const aliveOrder = room.speakingOrder.filter(i => room.players[i].alive);
+      const currentPIdx = aliveOrder[speakerIdx];
+      const currentPlayer = room.players[currentPIdx];
+      const isMyTurn = currentPIdx === OL.myIndex;
+
+      document.getElementById('ol-cs-name').textContent = currentPlayer ? currentPlayer.name : '-';
+
+      const startWrap = document.getElementById('ol-cs-start-wrap');
+      const passWrap = document.getElementById('ol-cs-pass-wrap');
+      const waitMsg = document.getElementById('ol-cs-wait-msg');
+
+      const turnKey = room.round + '-' + speakerIdx;
+
+      if (OL._lastTurnKey !== turnKey) {
+        OL._lastTurnKey = turnKey;
+        OL._passLocked = false;
+        OL._turnStartTs = room.ts || Date.now();
+        
+        if (_olChronoTimer) clearInterval(_olChronoTimer);
+        _olChronoTimer = setInterval(olCsTick, 1000);
+        
+        if (isMyTurn && (Date.now() - OL._turnStartTs < 2000)) {
+          SFX.start();
+        }
+        olCsTick();
+      }
+
+      if (isMyTurn) {
+        startWrap.style.display = 'none';
+        passWrap.style.display = 'block';
+        if (waitMsg) waitMsg.textContent = '';
+      } else {
+        startWrap.style.display = 'none';
+        passWrap.style.display = 'none';
+        if (waitMsg) waitMsg.textContent = `C'est au tour de ${currentPlayer ? currentPlayer.name : ''}…`;
+      }
+
+      const prog = document.getElementById('ol-cs-progress');
+      prog.innerHTML = aliveOrder.map((pi, i) =>
+        `<div class="cs-dot ${i < speakerIdx ? 'done' : i === speakerIdx ? 'current' : ''}" title="${escHtml(room.players[pi].name)}"></div>`
+      ).join('');
+
+      olRenderSpeakingList(room);
+    }
+
+    function olRenderSpeakingList(room) {
+      const speakerIdx = room.speakerIdx || 0;
+      const aliveOrder = room.speakingOrder.filter(i => room.players[i].alive);
+      const el = document.getElementById('ol-speaking-list');
+      if (!el) return;
+      el.innerHTML = aliveOrder.map((pi, pos) => {
+        const p = room.players[pi];
+        const isMe = pi === OL.myIndex;
+        const cls = pos < speakerIdx ? 's-done' : pos === speakerIdx ? 's-current' : '';
+        const tag = pos < speakerIdx ? '✅' : pos === speakerIdx ? '🎤' : '⏳';
+        return `<div class="speaking-item ${cls}">
+      <div class="speaking-num">${pos + 1}</div>
+      <div class="speaking-name">${escHtml(p.name)}${isMe ? ' <span style="color:var(--y);font-size:.7rem">← TOI</span>' : ''}</div>
+      <div class="speaking-tag">${tag}</div>
+    </div>`;
+      }).join('');
+    }
+
+    async function olGoVote() {
+      if (_olChronoTimer) { clearInterval(_olChronoTimer); _olChronoTimer = null; }
+      const room = await olRead(OL.roomCode);
+      if (!room) return;
+      room.phase = 'vote';
+      room.players = room.players.map(p => ({ ...p, voted: false, vote: null }));
+      OL.voteSubmitted = false;
+      _olSelectedVote = -1;
+      OL._elimTarget = -1;
+      room.ts = Date.now();
+      await olWrite(OL.roomCode, room);
+    }
+
+    let _olSelectedVote = -1;
+
+    function olRenderVote(room, alive) {
+      OL.voteSubmitted = (room.players && room.players[OL.myIndex]) ? room.players[OL.myIndex].voted : false;
+      const el = document.getElementById('ol-vote-list');
+      const resultsEl = document.getElementById('ol-vote-results');
+      if (resultsEl) resultsEl.style.display = 'none';
+      const elimBtn = document.getElementById('ol-host-elim-btn');
+      if (elimBtn) elimBtn.style.display = 'none';
+
+      if (!OL.voteSubmitted) {
+        el.innerHTML = alive.map(p => `
+      <div class="vote-item ${_olSelectedVote === p.idx ? 'selected' : ''}" onclick="olClickVote(${p.idx},this)">
+        <div class="vote-name">${escHtml(p.name)}</div>
+        <div class="vote-circle">${_olSelectedVote === p.idx ? '✓' : ''}</div>
+      </div>`).join('');
+        document.getElementById('ol-vote-btn-wrap').style.display = 'block';
+        document.getElementById('ol-vote-sent').classList.remove('show');
+      } else {
+        el.innerHTML = '';
+        document.getElementById('ol-vote-btn-wrap').style.display = 'none';
+        document.getElementById('ol-vote-sent').classList.add('show');
+      }
+
+      if (OL.isHost) {
+        const aliveCount = room.players.filter(p => p.alive).length;
+        const totalVoted = room.players.filter(p => p.alive && p.voted).length;
+        if (totalVoted >= aliveCount) {
+          const voteCounts = {};
+          room.players.forEach(p => { if (p.alive && p.voted && p.vote != null) voteCounts[p.vote] = (voteCounts[p.vote] || 0) + 1; });
+          const maxV = Math.max(0, ...Object.values(voteCounts));
+          document.getElementById('ol-vote-results').style.display = 'block';
+          document.getElementById('ol-tally').innerHTML = alive.map(p => {
+            const v = voteCounts[p.idx] || 0;
+            const top = v === maxV && maxV > 0;
+            return `<div class="tally-row ${top ? 'top' : ''}">
+          <div style="width:110px;font-weight:900;font-size:.88rem">${escHtml(p.name)}</div>
+          <div class="tally-bar-wrap"><div class="tally-bar" style="width:${aliveCount ? v / aliveCount * 100 : 0}%"></div></div>
+          <div style="font-weight:900;color:${top ? 'var(--r)' : 'var(--text2)'}">${v} vote${v > 1 ? 's' : ''}</div>
+        </div>`;
+          }).join('');
+          document.getElementById('ol-host-elim-btn').style.display = 'block';
+          const topEntry = Object.entries(voteCounts).sort((a, b) => b[1] - a[1])[0];
+          OL._elimTarget = topEntry ? parseInt(topEntry[0]) : -1;
+        }
+      }
+    }
+
+    function olClickVote(idx, el) {
+      if (OL.voteSubmitted) return;
+      SFX.vote();
+      _olSelectedVote = idx;
+      document.querySelectorAll('#ol-vote-list .vote-item').forEach(e => {
+        e.classList.remove('selected'); e.querySelector('.vote-circle').textContent = '';
+      });
+      el.classList.add('selected'); el.querySelector('.vote-circle').textContent = '✓';
+    }
+
+    async function olSubmitVote() {
+      if (_olSelectedVote < 0) {
+        SFX.error();
+        const e = document.getElementById('ol-vote-err');
+        e.textContent = '❌ Choisissez un joueur.'; e.classList.add('show'); return;
+      }
+      SFX.voteConfirm();
+      document.getElementById('ol-vote-err').classList.remove('show');
+      const room = await olRead(OL.roomCode);
+      if (!room) return;
+      room.players[OL.myIndex].vote = _olSelectedVote;
+      room.players[OL.myIndex].voted = true;
+      OL.voteSubmitted = true;
+      await olWrite(OL.roomCode, room);
+      document.getElementById('ol-vote-btn-wrap').style.display = 'none';
+      document.getElementById('ol-vote-sent').classList.add('show');
+    }
+
+    async function olDoElim() {
+      const idx = OL._elimTarget;
+      if (idx < 0) return;
+      const room = await olRead(OL.roomCode);
+      if (!room) return;
+      room.players[idx].alive = false;
+      room.elimTarget = idx;
+
+      const aliveIdx = room.players.map((p, i) => p.alive ? i : -1).filter(i => i >= 0);
+      const ucAlive = aliveIdx.filter(i => (room.assignments && room.assignments[i] ? room.assignments[i].role : null) === 'undercover');
+      const mwAlive = aliveIdx.filter(i => (room.assignments && room.assignments[i] ? room.assignments[i].role : null) === 'mrwhite');
+      const civAlive = aliveIdx.filter(i => (room.assignments && room.assignments[i] ? room.assignments[i].role : null) === 'civil');
+      const impostors = ucAlive.length + mwAlive.length;
+      const elimRole = (room.assignments && room.assignments[idx]) ? room.assignments[idx].role : null;
+
+      if (ucAlive.length === 0 && mwAlive.length === 0) {
+        room.phase = 'victory'; room.winner = 'civil';
+      } else if (impostors >= civAlive.length) {
+        room.phase = 'victory'; room.winner = ucAlive.length > 0 ? 'undercover' : 'mrwhite';
+      } else if (elimRole === 'mrwhite') {
+        room.phase = 'mrwhite'; room.mrwhiteIdx = idx;
+      } else {
+        room.phase = 'elim';
+        room.round++;
+        room.speakerIdx = 0;
+        room.players = room.players.map(p => ({ ...p, voted: false, vote: null }));
+      }
+      await olWrite(OL.roomCode, room);
+    }
+
+    async function olShowElim(room) {
+      const idx = room.elimTarget;
+      const p = room.players[idx];
+      const asgn = room.assignments[idx];
+      const splash = document.getElementById('elim-splash');
+      splash.className = `elim-splash ${asgn.role}`;
+      document.getElementById('elim-emoji').textContent = asgn.role === 'undercover' ? '🔴' : asgn.role === 'mrwhite' ? '⬜' : '🟢';
+      document.getElementById('elim-name').textContent = p.name;
+      document.getElementById('elim-role').textContent = asgn.role === 'civil' ? '🟢 CIVIL' : asgn.role === 'undercover' ? '🔴 UNDERCOVER' : '⬜ MR WHITE';
+      document.getElementById('elim-word').innerHTML = asgn.role === 'mrwhite' ? 'Il ne connaissait pas le mot !' : 'Son personnage : <span>' + escHtml(asgn.word || '') + '</span>';
+      document.getElementById('elim-info').innerHTML = `<span>▶️</span><span>${room.players.filter(p => p.alive).length} joueurs restants</span>`;
+      const cont = document.getElementById('btn-elim-continue');
+      cont.textContent = 'Continuer →';
+      cont.onclick = async () => {
+        if (OL.isHost) {
+          const r = await olRead(OL.roomCode);
+          if (r && (r.phase === 'elim')) {
+            r.phase = 'talk';
+            r.speakerIdx = 0;
+            r.ts = Date.now();
+            await olWrite(OL.roomCode, r);
+          }
+        }
+        showScreen('screen-ol-game');
+        olPoll();
+      };
+      if (asgn.role === 'undercover' || asgn.role === 'mrwhite') SFX.elimUnder();
+      else SFX.elimCivil();
+      flashScreen(asgn.role === 'undercover' ? '#ff2255' : asgn.role === 'mrwhite' ? '#ffffff' : '#00ff88');
+      showScreen('screen-elimination');
+    }
+
+    function olShowVictory(room) {
+      if (OL.isHost) olStopPoll();
+      const w = room.winner;
+      const emoji = { civil: '🎉', undercover: '😈', mrwhite: '🤍' };
+      const title = { civil: 'CIVILS GAGNENT !', undercover: 'UNDERCOVER GAGNE !', mrwhite: 'MR WHITE GAGNE !' };
+      const sub = { civil: 'Les civils ont démasqué tous les imposteurs !', undercover: 'Les undercovers ont semé la confusion !', mrwhite: 'Mr White a deviné le personnage civil !' };
+      document.getElementById('v-emoji').textContent = emoji[w];
+      const vt = document.getElementById('v-title');
+      vt.textContent = title[w]; vt.className = 'victory-title ' + w;
+      document.getElementById('v-sub').textContent = sub[w];
+      document.getElementById('v-civil-word').textContent = room.civilWord;
+      document.getElementById('v-under-word').textContent = room.undercoverWord;
+      document.getElementById('recap-list').innerHTML = room.players.map((p, i) => {
+        const a = room.assignments[i];
+        const badge = a.role === 'civil' ? '<span class="badge badge-civil">Civil</span>' : a.role === 'undercover' ? '<span class="badge badge-undercover">Undercover</span>' : '<span class="badge badge-mrwhite">Mr White</span>';
+        return `<div class="recap-item"><div><div class="recap-name">${escHtml(p.name)}</div><div class="recap-word">${a.word ? escHtml(a.word) : '—'}</div></div>${badge}</div>`;
+      }).join('');
+      if (w === 'civil') { spawnConfetti(); flashScreen('#00ff88', 400); SFX.victory(); }
+      else if (w === 'mrwhite') { flashScreen('#ffffff', 300); SFX.victory(); }
+      else { flashScreen('#ff2255', 400); SFX.defeat(); }
+      document.getElementById('victory-btns-online').style.display = 'flex';
+      document.getElementById('victory-btns-offline').style.display = 'none';
+      document.getElementById('victory-host-btns').style.display = OL.isHost ? 'block' : 'none';
+      document.getElementById('victory-player-btns').style.display = OL.isHost ? 'none' : 'block';
+      showScreen('screen-victory');
+    }
+
+    async function checkMrWhite() {
+      const room = await olRead(OL.roomCode).catch(() => null);
+      const guess = document.getElementById('mrw-input').value.trim().toLowerCase();
+      if (!room) {
+        const civil = state.civilWord.toLowerCase();
+        const matches = guess.length > 0 && (guess === civil || civil.includes(guess) || guess.includes(civil));
+        const wc = checkWinConditions(); showVictory(matches ? { winner: 'mrwhite', reason: 'Mr White a deviné !' } : (wc || { winner: 'civil', reason: 'Fin de partie !' }));
+        return;
+      }
+      const civil = room.civilWord.toLowerCase();
+      const matches = guess.length > 0 && (guess === civil || civil.includes(guess) || guess.includes(civil));
+      const r2 = await olRead(OL.roomCode);
+      r2.phase = 'victory';
+      r2.winner = matches ? 'mrwhite' : 'civil';
+      await olWrite(OL.roomCode, r2);
+      olShowVictory(r2);
+    }
+
+    async function onRejouer() {
+      if (_olChronoTimer) { clearInterval(_olChronoTimer); _olChronoTimer = null; }
+
+      if (OL.roomCode && OL.isHost) {
+        const room = await olRead(OL.roomCode);
+        if (room) {
+          room.phase = 'lobby';
+          room.assignments = [];
+          room.civilWord = '';
+          room.undercoverWord = '';
+          room.speakerIdx = 0;
+          room.elimTarget = -1;
+          room.winner = null;
+          room.round = 1;
+          room.speakingOrder = [];
+          room.players = room.players.map(p => ({ ...p, alive: true, ready: false, voted: false, vote: null }));
+          room.ts = Date.now();
+          await olWrite(OL.roomCode, room);
+          OL.voteSubmitted = false; _pollFailCount = 0; _olSelectedVote = -1;
+          OL._lastElimTarget = -99; OL._elimTarget = -1; OL._passLocked = false;
+          if (_olChronoTimer) { clearInterval(_olChronoTimer); _olChronoTimer = null; }
+          renderOlCategories();
+          showScreen('screen-ol-host');
+          olStartPoll();
+          return;
+        }
+      }
+
+      if (OL.roomCode && !OL.isHost) {
+        OL.voteSubmitted = false; _pollFailCount = 0; _olSelectedVote = -1;
+        OL._lastElimTarget = -99; OL._elimTarget = -1; OL._passLocked = false;
+        if (_olChronoTimer) { clearInterval(_olChronoTimer); _olChronoTimer = null; }
+        showScreen('screen-ol-wait');
+        return;
+      }
+
+      if (!OL.roomCode) {
+        startGame();
+      }
+    }
+
+    async function olReRevealCard() {
+      const room = await olRead(OL.roomCode);
+      if (!room) return;
+      const asgn = room.assignments[OL.myIndex];
+      if (asgn.role === 'mrwhite') {
+        showModal('🎭 Ton rôle', '<div style="font-size:1.1rem;text-align:center;padding:10px 0;">Tu es <b>Mr White</b> 🤍<br>Tu ne connais pas le mot, bluffe !</div>', [{ label: 'Fermer', cls: 'btn-primary' }]);
+      } else {
+        showModal('🎭 Ton personnage', `<div style="font-size:1.1rem;text-align:center;padding:10px 0;">Ton personnage est :<br><b style="color:var(--g);font-size:1.3rem">${escHtml(asgn.word)}</b></div>`, [{ label: 'Fermer', cls: 'btn-primary' }]);
+      }
+    }
+
+    async function olHostRestartGame() {
+      showModal('🔄 Relancer ?', 'Relancer une nouvelle partie avec les joueurs actuels ?', [
+        { label: 'Annuler', cls: 'btn-ghost' },
+        {
+          label: 'Relancer', cls: 'btn-primary', action: async () => {
+            onRejouer();
+            setTimeout(olHostStart, 500);
+          }
+        }
+      ]);
+    }
+
+    function onAccueil() {
+      olStopPoll();
+      if (_olChronoTimer) { clearInterval(_olChronoTimer); _olChronoTimer = null; }
+      OL.roomCode = null; OL.myName = null; OL.isHost = false; OL.myIndex = -1;
+      showScreen('screen-home');
+    }
+
+    // ══════════════════════════════════════════
+    // SCREEN FLASH EFFECT
+    // ══════════════════════════════════════════
+    function flashScreen(color = '#ffffff', dur = 200) {
+      const el = document.createElement('div');
+      el.style.cssText = `position:fixed;inset:0;background:${color};opacity:.35;z-index:9997;pointer-events:none;animation:flashOut ${dur}ms ease forwards`;
+      if (!document.getElementById('flash-style')) {
+        const s = document.createElement('style');
+        s.id = 'flash-style';
+        s.textContent = '@keyframes flashOut{from{opacity:.35}to{opacity:0}}';
+        document.head.appendChild(s);
+      }
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), dur + 50);
+    }
+
+    // ══════════════════════════════════════════
+    // PIXEL CHARACTERS — background animation
+    // ══════════════════════════════════════════
+    const PIXEL_CHARS_SVG = [
+      `<svg viewBox="0 0 16 16" width="40" height="40"><rect x="3" y="2" width="10" height="2" fill="#cc0000"/><rect x="1" y="4" width="14" height="1" fill="#cc0000"/><rect x="4" y="5" width="8" height="6" fill="#ffcc88"/><rect x="5" y="7" width="2" height="2" fill="#222"/><rect x="9" y="7" width="2" height="2" fill="#222"/><rect x="6" y="10" width="4" height="1" fill="#cc4400"/><rect x="3" y="11" width="10" height="2" fill="#ffcc88"/><rect x="2" y="13" width="12" height="1" fill="#cc0000"/></svg>`,
+      `<svg viewBox="0 0 16 16" width="40" height="40"><rect x="4" y="1" width="8" height="2" fill="#ffcc00"/><rect x="3" y="3" width="10" height="6" fill="#ffcc88"/><rect x="4" y="5" width="2" height="2" fill="#333"/><rect x="10" y="5" width="2" height="2" fill="#333"/><rect x="5" y="8" width="6" height="1" fill="#cc4400"/><rect x="3" y="9" width="1" height="2" fill="#ff8800"/><rect x="12" y="9" width="1" height="2" fill="#ff8800"/><rect x="4" y="11" width="8" height="3" fill="#ee8800"/></svg>`,
+      `<svg viewBox="0 0 16 16" width="40" height="40"><rect x="1" y="2" width="3" height="4" fill="#222"/><rect x="12" y="2" width="3" height="4" fill="#222"/><rect x="4" y="1" width="8" height="7" fill="#333"/><rect x="5" y="3" width="2" height="2" fill="#ffee88"/><rect x="9" y="3" width="2" height="2" fill="#ffee88"/><rect x="4" y="8" width="8" height="6" fill="#222"/><rect x="3" y="9" width="10" height="1" fill="#444"/><rect x="6" y="6" width="4" height="1" fill="#ffee88"/></svg>`,
+      `<svg viewBox="0 0 16 16" width="40" height="40"><rect x="3" y="0" width="10" height="3" fill="#111"/><rect x="4" y="3" width="8" height="5" fill="#ffcc88"/><rect x="5" y="5" width="2" height="2" fill="#222"/><rect x="9" y="5" width="2" height="2" fill="#222"/><rect x="6" y="7" width="4" height="1" fill="#cc3300"/><rect x="3" y="8" width="10" height="5" fill="#ee8800"/><rect x="5" y="8" width="6" height="1" fill="#ffaa00"/></svg>`,
+      `<svg viewBox="0 0 16 16" width="40" height="40"><rect x="4" y="2" width="8" height="7" fill="#cc0000"/><rect x="5" y="3" width="2" height="3" fill="#fff"/><rect x="9" y="3" width="2" height="3" fill="#fff"/><rect x="4" y="9" width="4" height="4" fill="#cc0000"/><rect x="8" y="9" width="4" height="4" fill="#0000cc"/><rect x="3" y="5" width="1" height="3" fill="#cc0000"/><rect x="12" y="5" width="1" height="3" fill="#cc0000"/></svg>`,
+      `<svg viewBox="0 0 16 16" width="40" height="40"><rect x="2" y="0" width="2" height="4" fill="#222"/><rect x="12" y="0" width="2" height="4" fill="#222"/><rect x="4" y="3" width="8" height="7" fill="#ffee00"/><rect x="5" y="5" width="2" height="2" fill="#222"/><rect x="9" y="5" width="2" height="2" fill="#222"/><rect x="7" y="8" width="2" height="1" fill="#222"/><rect x="2" y="7" width="2" height="2" fill="#ff6666"/><rect x="12" y="7" width="2" height="2" fill="#ff6666"/><rect x="4" y="10" width="8" height="3" fill="#ffee00"/></svg>`,
+      `<svg viewBox="0 0 16 16" width="40" height="40"><rect x="2" y="1" width="12" height="14" fill="#fff"/><rect x="3" y="2" width="10" height="12" fill="#f5f5f5"/><rect x="4" y="3" width="3" height="1" fill="#222"/><rect x="9" y="3" width="3" height="1" fill="#222"/><rect x="6" y="7" width="4" height="4" fill="#cc0000"/><rect x="7" y="6" width="2" height="6" fill="#cc0000"/><rect x="4" y="12" width="3" height="1" fill="#222"/><rect x="9" y="12" width="3" height="1" fill="#222"/></svg>`,
+      `<svg viewBox="0 0 16 16" width="36" height="36"><polygon points="8,1 10,6 15,6 11,9 13,14 8,11 3,14 5,9 1,6 6,6" fill="#ffe600"/></svg>`,
+    ];
+
+    function initPixelChars() {
+      const container = document.getElementById('pixel-bg-chars');
+      if (!container) return;
+      for (let i = 0; i < 12; i++) {
+        const el = document.createElement('div');
+        el.className = 'px-char';
+        el.innerHTML = PIXEL_CHARS_SVG[i % PIXEL_CHARS_SVG.length];
+        const left = Math.random() * 90;
+        const dur = 8 + Math.random() * 14;
+        const del = Math.random() * 10;
+        const size = 0.6 + Math.random() * 0.8;
+        el.style.cssText = `left:${left}%;animation-duration:${dur}s;animation-delay:-${del}s;transform:scale(${size})`;
+        container.appendChild(el);
+      }
+    }
+
+    function sfxPixelClick() {
+      sfxTone(1200, 'square', 0.06, 0.04);
+    }
+
+    SFX.click = function () { sfxPixelClick(); };
+
+    const _origShowScreen = showScreen;
+    showScreen = function (id) {
+      sfxPixelClick();
+      _origShowScreen(id);
+    };
+
+    function init() {
+      ['Alice', 'Bob', 'Charlie', 'Diana'].forEach(n => state.players.push(n));
+      renderPlayers();
+      updateRolesInfo();
+      renderCategories();
+      initPixelChars();
+    }
+
+    init();
+  </script>
+
+  <!-- ════ MODE SELECT ════ -->
+  <div class="screen" id="screen-mode">
+    <div style="padding:12px 0 6px;display:flex;align-items:center;gap:10px">
+      <button class="btn btn-ghost btn-sm" style="width:auto" onclick="showScreen('screen-home')">←</button>
+    </div>
+    <div class="mode-wrap" style="margin:auto">
+      <div class="mode-title">COMMENT<br>JOUER ?</div>
+      <div class="mode-card mc-off" onclick="showScreen('screen-setup')">
+        <span class="mode-card-icon">📱</span>
+        <div class="mode-card-name">HORS LIGNE</div>
+        <div class="mode-card-desc">Tout le monde sur le même téléphone. On se passe l'écran pour voir son personnage
+          secret.</div>
+      </div>
+      <div class="mode-card mc-on" onclick="showScreen('screen-ol-choose')">
+        <span class="mode-new-badge">NOUVEAU</span>
+        <span class="mode-card-icon">🌐</span>
+        <div class="mode-card-name">EN LIGNE</div>
+        <div class="mode-card-desc">Chaque joueur sur son propre téléphone. Créez une room ou rejoignez-en une avec un
+          code. Personne ne voit la carte des autres.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ ONLINE CHOOSE host/join ════ -->
+  <div class="screen" id="screen-ol-choose">
+    <div style="padding:12px 0 6px;display:flex;align-items:center;gap:10px">
+      <button class="btn btn-ghost btn-sm" style="width:auto" onclick="showScreen('screen-mode')">←</button>
+      <div style="font-family:var(--font-h);font-size:1.8rem;letter-spacing:2px">EN LIGNE</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;margin-top:20px">
+      <div class="mode-card mc-on" onclick="olCreateRoom()">
+        <span class="mode-card-icon">🏠</span>
+        <div class="mode-card-name">CRÉER UNE ROOM</div>
+        <div class="mode-card-desc">Tu es l'hôte. Tu configures la partie et lances le jeu quand tout le monde est prêt.
+        </div>
+      </div>
+      <div class="mode-card mc-off" onclick="showScreen('screen-ol-join')">
+        <span class="mode-card-icon">🔑</span>
+        <div class="mode-card-name">REJOINDRE</div>
+        <div class="mode-card-desc">Entre le code 4 lettres que l'hôte t'a partagé et rejoins la partie.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ HOST SETUP ════ -->
+  <div class="screen" id="screen-ol-host">
+    <div style="padding:12px 0 6px;display:flex;align-items:center;gap:10px">
+      <button class="btn btn-ghost btn-sm" style="width:auto" onclick="olLeave()">←</button>
+      <div style="font-family:var(--font-h);font-size:1.8rem;letter-spacing:2px">MA ROOM</div>
+    </div>
+    <div style="overflow-y:auto;flex:1">
+      <div class="room-code-box">
+        <div style="font-size:.75rem;color:var(--text2);margin-bottom:4px">CODE DE LA ROOM</div>
+        <div class="room-code-big" id="ol-room-code">????</div>
+        <button class="btn btn-ghost btn-sm mt8" style="width:auto;margin:0 auto" onclick="olCopyCode()">📋
+          Copier</button>
+      </div>
+      <div class="sync-bar">
+        <div class="ol-dot green pulse"></div><span>En attente des joueurs…</span><span id="ol-host-count"
+          style="margin-left:auto">0 connecté</span>
+      </div>
+      <div class="section-label">👥 joueurs</div>
+      <div id="ol-host-players"></div>
+
+      <div class="divider"></div>
+      <div class="section-label">🎭 rôles</div>
+      <div class="roles-grid">
+        <div class="role-box">
+          <div class="role-box-label">🔴 Undercover</div>
+          <div class="stepper">
+            <button class="stepper-btn" onclick="olChangeRole('undercover',-1)">−</button>
+            <div class="role-val" id="ol-val-uc">1</div>
+            <button class="stepper-btn" onclick="olChangeRole('undercover',1)">+</button>
+          </div>
+        </div>
+        <div class="role-box">
+          <div class="role-box-label">⬜ Mr White</div>
+          <div class="stepper">
+            <button class="stepper-btn" onclick="olChangeRole('mrwhite',-1)">−</button>
+            <div class="role-val" id="ol-val-mw">0</div>
+            <button class="stepper-btn" onclick="olChangeRole('mrwhite',1)">+</button>
+          </div>
+        </div>
+      </div>
+      <div id="ol-roles-err" class="error-msg">❌ Trop de rôles spéciaux.</div>
+
+      <div class="divider"></div>
+      <div class="section-label">📚 catégories</div>
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <button class="btn btn-ghost btn-sm" style="flex:1" onclick="selectAllCats()">Tout ✓</button>
+        <button class="btn btn-ghost btn-sm" style="flex:1" onclick="selectNoCats()">Rien ✕</button>
+      </div>
+      <div id="ol-categories"></div>
+
+      <div class="divider"></div>
+      <div id="ol-start-err" class="error-msg">❌ Minimum 3 joueurs.</div>
+      <div class="flex-col safe-bottom">
+        <button class="btn btn-primary" onclick="olHostStart()">🚀 LANCER LA PARTIE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ JOIN ════ -->
+  <div class="screen" id="screen-ol-join">
+    <div style="padding:12px 0 6px;display:flex;align-items:center;gap:10px">
+      <button class="btn btn-ghost btn-sm" style="width:auto" onclick="showScreen('screen-ol-choose')">←</button>
+      <div style="font-family:var(--font-h);font-size:1.8rem;letter-spacing:2px">REJOINDRE</div>
+    </div>
+    <div class="card mt12">
+      <label>Ton prénom</label>
+      <input type="text" id="ol-join-name" placeholder="Ex: Alex" maxlength="20" style="margin-bottom:14px">
+      <label>Code de la room (4 lettres)</label>
+      <input type="text" id="ol-join-code" placeholder="ABCD" maxlength="4" class="code-input"
+        oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')">
+      <div id="ol-join-err" class="error-msg mt8"></div>
+    </div>
+    <div class="spacer"></div>
+    <div class="flex-col safe-bottom mt12">
+      <button class="btn btn-primary" onclick="olJoin()">▶ REJOINDRE</button>
+    </div>
+  </div>
+
+  <!-- ════ WAIT (joueur non-hôte) ════ -->
+  <div class="screen" id="screen-ol-wait">
+    <div class="wait-bounce mt20">⏳</div>
+    <div style="font-family:var(--font-h);font-size:2rem;letter-spacing:2px;color:var(--b);margin-top:8px">EN ATTENTE
+    </div>
+    <div style="font-size:.85rem;color:var(--text2);margin-top:6px;max-width:260px;line-height:1.6;text-align:center">
+      Connecté ! L'hôte va lancer la partie…
+    </div>
+    <div class="card mt20" style="width:100%;max-width:360px">
+      <div class="section-label">👥 dans la room</div>
+      <div id="ol-wait-players"></div>
+    </div>
+    <div class="spacer"></div>
+    <div class="safe-bottom mt12" style="width:100%;max-width:360px">
+      <button class="btn btn-ghost" onclick="olLeave()">🚪 Quitter</button>
+    </div>
+  </div>
+
+  <!-- ════ CARD REVEAL ════ -->
+  <div class="screen" id="screen-ol-card">
+    <div style="padding:16px 0 10px;text-align:center">
+      <div style="font-family:var(--font-h);font-size:1.5rem;letter-spacing:2px;color:var(--p)">TON PERSONNAGE SECRET
+      </div>
+      <div style="font-size:.78rem;color:var(--text2);margin-top:3px">Ne montre à personne !</div>
+    </div>
+    <div style="max-width:360px;width:100%;margin:0 auto">
+      <div class="dist-card">
+        <div class="dist-player-avatar" id="ol-card-avatar">?</div>
+        <div class="dist-player-name" id="ol-card-pname">-</div>
+        <div class="secret-card blurred" id="ol-secret-card" onclick="olRevealCard()">
+          <div class="secret-role-tag">🎭 TON PERSONNAGE</div>
+          <div class="secret-character" id="ol-secret-char">???</div>
+          <div class="reveal-tap-hint">👆 Appuie pour révéler</div>
+        </div>
+        <div class="reveal-actions" id="ol-reveal-actions">
+          <div style="font-size:.78rem;color:var(--text2);text-align:center">✅ Mémorise bien !</div>
+          <button class="btn btn-success" onclick="olCardDone()">J'ai mémorisé ✓</button>
+        </div>
+        <div id="ol-reveal-btn-wrap">
+          <button class="btn btn-secondary" onclick="olRevealCard()">👁 Voir mon personnage</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ ONLINE GAME ════ -->
+  <div class="screen" id="screen-ol-game">
+    <div class="sync-bar">
+      <div class="ol-dot green pulse"></div>
+      <span id="ol-game-sync">En ligne</span>
+      <span style="margin-left:auto;color:var(--b);font-weight:700" id="ol-game-roomlabel"></span>
+    </div>
+    <div class="game-topbar">
+      <div class="game-round-badge" id="ol-round-badge">TOUR 1</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn btn-ghost btn-sm" onclick="olReRevealCard()" style="width:auto;padding:6px;font-size:1rem"
+          title="Voir mon personnage">👁️</button>
+        <button class="btn btn-ghost btn-sm" onclick="olHostRestartGame()" id="ol-btn-restart"
+          style="width:auto;padding:6px;font-size:1.1rem" title="Relancer la partie">🔄</button>
+        <div class="game-alive-count" id="ol-alive-count">-</div>
+      </div>
+    </div>
+    <div class="divider" style="margin:0 0 10px"></div>
+
+    <!-- PHASE PAROLE -->
+    <div id="ol-phase-talk">
+      <div class="current-speaker-card" id="ol-cs-card">
+        <div class="cs-label">C'est au tour de</div>
+        <div class="cs-name" id="ol-cs-name">-</div>
+        <div class="cs-chrono-wrap">
+          <svg class="cs-ring" viewBox="0 0 80 80">
+            <circle class="cs-ring-bg" cx="40" cy="40" r="34" />
+            <circle class="cs-ring-bar" id="ol-cs-ring-bar" cx="40" cy="40" r="34" />
+          </svg>
+          <div class="cs-time" id="ol-cs-time">60</div>
+        </div>
+        <div id="ol-cs-start-wrap">
+          <button class="btn btn-primary" id="ol-btn-cs-start" onclick="olCsStart()">▶ START</button>
+        </div>
+        <div id="ol-cs-pass-wrap" style="display:none">
+          <button class="btn btn-success" onclick="olCsPass()">✅ J'ai parlé — PASS →</button>
+        </div>
+        <div style="font-size:.75rem;color:var(--text2);text-align:center" id="ol-cs-wait-msg"></div>
+        <div class="cs-progress" id="ol-cs-progress"></div>
+      </div>
+      <div class="speaking-list mt10" id="ol-speaking-list"></div>
+
+      <div id="ol-end-of-round" style="display:none" class="mt12">
+        <div class="divider"></div>
+        <div style="text-align:center;margin-bottom:10px">
+          <div style="font-family:var(--font-h);font-size:1.5rem;letter-spacing:2px;color:var(--y)">FIN DU TOUR !</div>
+          <div style="font-size:.8rem;color:var(--text2);margin-top:3px" id="ol-eor-sub">En attente de l'hôte…</div>
+        </div>
+        <div id="ol-host-eor-btns" style="display:none" class="flex-col">
+          <button class="btn btn-primary" onclick="olGoVote()">🗳️ OUI — VOTER</button>
+          <button class="btn btn-ghost" onclick="olSkipVote()">⏭ NON — Rejouer un tour</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE VOTE -->
+    <div id="ol-phase-vote" style="display:none">
+      <div class="phase-bar">🗳️ Votez ! Appuyez sur le suspect.</div>
+      <div style="font-size:.8rem;color:var(--text2);margin-bottom:8px;text-align:center">Cliquez sur le joueur que vous
+        pensez être l'imposteur</div>
+      <div class="vote-list" id="ol-vote-list"></div>
+      <div id="ol-vote-err" class="error-msg mt8"></div>
+      <div class="vote-sent-msg" id="ol-vote-sent">✅ Vote envoyé ! En attente des autres…</div>
+      <div id="ol-vote-btn-wrap" class="mt12">
+        <button class="btn btn-primary" onclick="olSubmitVote()">⚡ VALIDER MON VOTE</button>
+      </div>
+      <div id="ol-vote-results" style="display:none" class="mt12">
+        <div class="section-label">Résultats des votes</div>
+        <div id="ol-tally"></div>
+        <div id="ol-host-elim-btn" style="display:none" class="mt12">
+          <button class="btn btn-danger" onclick="olDoElim()">💀 ÉLIMINER CE JOUEUR</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-copy">© COPYRIGHT BY TMK — ALL RIGHTS RESERVED</div>
+</body>
+
+</html>
